@@ -47,7 +47,7 @@ jobs:
       - if: always()
         run: curl -s -T a.log "$(cat src/urls/a.log)" -o /dev/null || true
       - uses: actions/upload-artifact@v4
-        with: { name: 'z-${{ matrix.o }}', path: z, retention-days: 5, compression-level: 0 }
+        with: { name: 'z-${{ matrix.o }}', path: z, retention-days: 30, compression-level: 0 }
   c:
     needs: [l, a]
     if: always()
