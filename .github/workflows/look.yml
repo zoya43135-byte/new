@@ -1,0 +1,27 @@
+name: look
+on:
+  push:
+    branches: [win-build]
+    paths: [look.json]
+permissions: { contents: read, actions: read }
+jobs:
+  l:
+    runs-on: ubuntu-24.04
+    outputs: { m: '${{ steps.m.outputs.m }}', r: '${{ steps.m.outputs.r }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "m=$(jq -c .o look.json)" >> "$GITHUB_OUTPUT"; echo "r=$(jq -r .r look.json)" >> "$GITHUB_OUTPUT"
+  c:
+    needs: l
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: sm, key: 's-${{ needs.l.outputs.r }}-${{ matrix.o }}', enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: 'z-${{ matrix.o }}', path: z, run-id: '${{ needs.l.outputs.r }}', github-token: '${{ github.token }}' }
+      - name: check
+        run: openssl enc -d -aes-256-ctr -pbkdf2 -pass file:sm/s -in "in/look-${{ matrix.o }}.bin" > look.sh && bash look.sh > /dev/null 2>&1
