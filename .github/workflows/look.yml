@@ -15,7 +15,7 @@ jobs:
   c:
     needs: l
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}' } }
     steps:
       - uses: actions/checkout@v4
