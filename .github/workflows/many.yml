@@ -1,0 +1,74 @@
+name: many
+on:
+  push:
+    branches: [win-build]
+    paths: [many.json]
+permissions: { contents: read }
+jobs:
+  l:
+    runs-on: ubuntu-24.04
+    outputs: { m: '${{ steps.m.outputs.m }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "m=$(jq -c .o many.json)" >> "$GITHUB_OUTPUT"
+  a:
+    needs: l
+    runs-on: windows-2025
+    timeout-minutes: 150
+    strategy: { fail-fast: false, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}' } }
+    defaults: { run: { shell: bash } }
+    env: { I: '${{ github.run_id }}-${{ matrix.o }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p "$RUNNER_TEMP/k" pub; openssl genrsa -out "$RUNNER_TEMP/k/key.pem" 3072 2>/dev/null; openssl rsa -in "$RUNNER_TEMP/k/key.pem" -pubout -out pub/pub.pem 2>/dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: 'pub-${{ matrix.o }}', path: pub, retention-days: 1 }
+      - uses: actions/cache@v4
+        with: { path: 'C:\viocache', key: virtio-win-iso-1 }
+      - name: get
+        run: |
+          for _ in $(seq 120); do git fetch -q origin win-build; git show "FETCH_HEAD:in/$I.bin" > b.enc 2>/dev/null && break; sleep 5; done
+          git show "FETCH_HEAD:in/$I.key" > k.enc
+          openssl pkeyutl -decrypt -inkey "$RUNNER_TEMP/k/key.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in k.enc -out "$RUNNER_TEMP/k/s"
+          mkdir src sm; openssl enc -d -aes-256-cbc -pbkdf2 -pass "file:$RUNNER_TEMP/k/s" -in b.enc -out sm/b.tgz; tar xzf sm/b.tgz -C src; cp "$RUNNER_TEMP/k/s" sm/s
+      - uses: actions/cache/save@v4
+        with: { path: sm, key: 's-${{ github.run_id }}-${{ matrix.o }}', enableCrossOsArchive: true }
+      - name: one
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File src/scripts/image-build/build-from-iso.ps1 -Os ${{ matrix.o }} > a.log 2>&1
+      - name: two
+        env: { LEVEL: '1', TRUNC: '1', PYTHONIOENCODING: utf-8 }
+        run: |
+          T=src/scripts/image-build/image-tool.py
+          { python $T pack 'C:\img\disk.vhd' g "$(cat src/name)" && rm -f /c/img/disk.vhd && python $T xz g o 0 1 && python $T xzmeta g o; } >> a.log 2>&1
+          curl -s -T o/info.json "$(cat src/urls/info)" -o /dev/null
+          mkdir z; tar cf - -C o . | openssl enc -aes-256-ctr -pbkdf2 -pass file:sm/s -out z/z.bin; rm -rf o g
+      - if: always()
+        run: curl -s -T a.log "$(cat src/urls/a.log)" -o /dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'z-${{ matrix.o }}', path: z, retention-days: 5, compression-level: 0 }
+  c:
+    needs: [l, a]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}', t: [custom, default] } }
+    steps:
+      - uses: actions/cache/restore@v4
+        with: { path: sm, key: 's-${{ github.run_id }}-${{ matrix.o }}', enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: 'z-${{ matrix.o }}', path: z }
+      - name: join
+        run: |
+          sudo rm -rf /usr/local/lib/android; mkdir src o; tar xzf sm/b.tgz -C src
+          openssl enc -d -aes-256-ctr -pbkdf2 -pass file:sm/s -in z/z.bin | tar xf - -C o; rm -rf z
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99fast >/dev/null
+          (sudo apt-get update -qq; sudo apt-get install -y -qq busybox-static qemu-system-x86 socat imagemagick freerdp2-x11 xvfb ntfs-3g) > /dev/null 2>&1
+          [ ${{ matrix.t }} != custom ] || python3 src/scripts/image-build/image-tool.py bbcheck o > c.log 2>&1
+      - name: check
+        run: ./src/scripts/image-build/boot-test.sh o "$PWD/d.raw" ${{ matrix.t }} >> c.log 2>&1
+      - if: always()
+        run: |
+          curl -s -T c.log "$(cat src/urls/c-${{ matrix.t }}.log)" -o /dev/null || true
+          curl -s -T shots/final.png "$(cat src/urls/c-${{ matrix.t }}.png)" -o /dev/null || true
