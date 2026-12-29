@@ -1,0 +1,4 @@
+ws://1 OK b'RFB 003.008\n'
+ws://1 OK b'RFB 003.008\n'
+wss:// OK b'RFB 003.008\n'
+wss:// OK b'RFB 003.008\n'
