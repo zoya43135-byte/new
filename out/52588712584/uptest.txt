@@ -1,0 +1,10 @@
+UploadTest wrong-password -> Wrong password.
+UploadTest ok-password -> Done: UploadTest.mq5 (compiled) | In MT5, right-click "Expert Advisors" in the Navigator and choose Refresh.
+My Upload Test ok-password -> Uploaded, but the code did not compile: | No details from the compiler.
+BadTest ok-password -> Uploaded, but the code did not compile: | BadTest.mq5(1,21) : error 256: undeclared identifier 'nothing_here' | Result: 1 errors, 0 warnings
+/Program Files/MetaTrader 5/MQL5/Experts/BadTest.log
+/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.ex5
+/Program Files/MetaTrader 5/MQL5/Experts/My Upload Test.mq5
+/Program Files/MetaTrader 5/MQL5/Experts/BadTest.mq5
+/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.log
+/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.mq5
