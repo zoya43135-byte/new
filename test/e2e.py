@@ -23,7 +23,11 @@ def run(login,server,sym,wait,st=''):
     d.execute_script("document.querySelectorAll('details').forEach(x=>x.open=true)"); time.sleep(5); say('journal:\n'+I('j').text); say('botlog:\n'+I('bl').text)
 run('12345','MetaQuotes-Demo','EURUSD',75,'five.set'); d.save_screenshot('/tmp/panel.png')
 subprocess.run("sudo grep -c '^Password=' '/opt/mt5/wine/drive_c/start.ini'; sudo ls -l /opt/mt5/wine/drive_c/start.ini",shell=True)
-run('12345','Exness-MT5Trial7','XAUUSDm',60)
+run('12345','Exness-MT5Trial7','XAUUSDm',165)
+d.save_screenshot('/tmp/panel.png')
+LB="""sudo sh -c 'iconv -f utf-16 -t utf-8 "$(ls -t "/opt/mt5/wine/drive_c/Program Files/MetaTrader 5/logs/"2*.log | head -1)"' | tac | sed '/ started for /q' | grep -E 'loaded successfully|Network' | tac"""
+def last(w): say(w); subprocess.run(LB,shell=True)
+last('-- after first Exness start'); I('go').click(); time.sleep(50); last('-- after Restart, same symbol'); subprocess.run('sudo pkill -9 -f terminal64.exe',shell=True); time.sleep(75); last('-- after a crash')
 subprocess.run('sudo -u mt5 env DISPLAY=:7 import -window root /tmp/mt5.png; sudo chmod 644 /tmp/mt5.png',shell=True)
 time.sleep(45); subprocess.run("echo -n 'password lines left after 100s: '; sudo grep -c '^Password=' /opt/mt5/wine/drive_c/start.ini",shell=True)
 d.get(U+'/screen/vnc.html?autoconnect=true&resize=scale&path=ws'); time.sleep(8); say('full screen ->',d.execute_script('return document.documentElement.className'))
