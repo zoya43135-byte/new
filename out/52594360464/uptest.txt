@@ -1,0 +1,8 @@
+UploadTest.mq5 wrong-password -> Wrong password.
+UploadTest.mq5 ok-password -> Done: UploadTest.mq5 (compiled) | In MT5, right-click "Expert Advisors" in the Navigator and choose Refresh.
+My Upload Test.mq5 ok-password -> Done: My_Upload_Test.mq5 (compiled) | In MT5, right-click "Expert Advisors" in the Navigator and choose Refresh.
+BadTest.mq5 ok-password -> Uploaded, but the code did not compile: | BadTest.mq5(1,21) : error 256: undeclared identifier 'nothing_here' | Result: 1 errors, 0 warnings
+BigUploadTest.ex5 wrong-password -> Wrong password.
+BigUploadTest.ex5 ok-password -> Done: BigUploadTest.ex5 | In MT5, right-click "Expert Advisors" in the Navigator and choose Refresh.
+Huge UploadTest.ex5 ok-password -> Done: Huge_UploadTest.ex5 | In MT5, right-click "Expert Advisors" in the Navigator and choose Refresh.
+ls: cannot access '/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/My_Upload_Test.ex5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.ex5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/My_Upload_Test.log'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.log'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/BadTest.log'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/BadTest.mq5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/Huge_UploadTest.ex5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.mq5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/BigUploadTest.ex5'$'\n''/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/My_Upload_Test.mq5'$'\n': No such file or directory
