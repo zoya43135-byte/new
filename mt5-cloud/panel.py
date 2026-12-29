@@ -9,31 +9,32 @@ def load():
     except Exception: return {}
 def good(pw):
     salt,h=open(S+'/panel.hash').read().split(); return hmac.compare_digest(hashlib.scrypt(pw.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1).hex(),h)
-def tail(d,n):
-    fs=[f for f in glob.glob(d+'/2*.log')]
-    if not fs: return []
-    t=open(max(fs,key=os.path.getmtime),'rb').read().decode('utf-16','replace')
-    return [' '.join(l.split('\t')[2:]) for l in t.splitlines() if l.strip()][-n:]
+def lines(d,since):
+    # every log line since the bot was started, across midnight
+    day,tm=since; r=[]
+    for f in sorted(glob.glob(d+'/2*.log')):
+        k=os.path.basename(f)[:8]
+        if k<day: continue
+        t=[' '.join(l.split('\t')[2:]) for l in open(f,'rb').read().decode('utf-16','replace').splitlines() if l.strip()]
+        r+=[l for l in t if l[:12]>=tm] if k==day else t
+    return r
 def running(): return subprocess.run(['pgrep','-f',r'terminal64\.exe'],stdout=subprocess.DEVNULL).returncode==0
 def status():
-    c=load(); on=os.path.exists(S+'/run'); j=tail(P+'/logs',400); since=c.get('since','')
-    j=[l for l in j if l[:12]>=since] if since else j
-    acc='off'
+    c=load(); on=os.path.exists(S+'/run'); since=c.get('since') or ['0','']; j=lines(P+'/logs',since) if on else []; acc=bot='off'
     if on:
-        acc='connecting'
+        acc,bot='connecting','waiting'
         for l in j:
             if 'authorized on' in l: acc='connected'
             elif 'authorization' in l and 'failed' in l: acc='failed'
-            elif 'connection' in l and 'lost' in l: acc='connecting'
-    bot='off'
-    if on:
-        bot='waiting'
-        for l in j:
+            elif 'Network' in l and ('connection to' in l and 'lost' in l or 'disconnected' in l): acc='connecting'
             if re.search(r'expert .*loaded successfully',l): bot='running'
             elif re.search(r'expert .*removed',l): bot='waiting'
             elif re.search(r'expert .*(failed|cannot|not found)',l,re.I) or re.search(r'cannot (load|open).*expert',l,re.I): bot='failed'
+        if os.path.exists(S+'/finding'): acc='finding'
+        elif acc=='connecting' and time.time()-c.get('at',0)>180 and not any('Network' in l for l in j): acc='unknown'
+        if bot=='running' and acc!='connected': bot='loaded'
     return dict(on=on,process=running(),account=acc,bot=bot,cfg={k:c.get(k,'') for k in('login','server','bot','set','symbol','tf')},
-      bots=sorted(os.path.basename(f)[:-4] for f in glob.glob(X+'/*.ex5')),sets=sorted(os.path.basename(f) for f in glob.glob(PR+'/*.set')),journal=j[-15:] if on else [],botlog=tail(P+'/MQL5/logs',15) if on else [])
+      bots=sorted(os.path.basename(f)[:-4] for f in glob.glob(X+'/*.ex5')),sets=sorted(os.path.basename(f) for f in glob.glob(PR+'/*.set')),journal=j[-15:],botlog=lines(P+'/MQL5/logs',since)[-15:] if on else [])
 def build(p):
     out,log=p[:-4]+'.ex5',p[:-4]+'.log'
     for f in(out,log):
@@ -47,7 +48,7 @@ def build(p):
         time.sleep(1)
     return os.path.exists(out),'\n'.join(l.split('\\')[-1] for l in t.splitlines() if ' error ' in l)[:1200]
 def start(d):
-    old=load(); g=lambda k: str(d.get(k,'')).strip()
+    old=load(); was=status()['account']; g=lambda k: str(d.get(k,'')).strip()
     login,server,bot,sym,tf,st,pw=g('login'),g('server'),g('bot'),g('symbol'),g('tf'),g('set'),str(d.get('password',''))
     if not re.fullmatch(r'\d{3,15}',login): return 'Enter your account number (digits only).'
     if not re.fullmatch(r'[A-Za-z0-9 ._-]{3,60}',server): return 'Enter the server name exactly as your broker gives it.'
@@ -59,7 +60,9 @@ def start(d):
     if st and not os.path.exists(f'{PR}/{os.path.basename(st)}'): return 'Settings file not found.'
     ini=['[Common]','Login='+login]+(['Password='+pw] if pw else [])+['Server='+server,'KeepPrivate=1','NewsEnable=0','[Experts]','AllowLiveTrading=1','AllowDllImport=0','Enabled=1','Account=0','Profile=0','[StartUp]','Expert='+bot,'Symbol='+sym,'Period='+tf]+(['ExpertParameters='+st] if st else [])
     fd=os.open(C+'/start.ini',os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600); os.write(fd,('\r\n'.join(ini)+'\r\n').encode('cp1252','replace')); os.close(fd)
-    json.dump(dict(login=login,server=server,bot=bot,set=st,symbol=sym,tf=tf,since=time.strftime('%H:%M:%S.')+'000'),open(S+'/cfg.json','w'))
+    json.dump(dict(login=login,server=server,bot=bot,set=st,symbol=sym,tf=tf,since=[time.strftime('%Y%m%d'),time.strftime('%H:%M:%S.')+'000'],at=time.time()),open(S+'/cfg.json','w'))
+    if was=='unknown':
+        for f in glob.glob(S+'/broker-*'): os.remove(f)
     open(S+'/run','w').write(secrets.token_hex(8)); return ''
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'

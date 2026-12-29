@@ -16,7 +16,7 @@ dpkg --add-architecture i386; mkdir -p /etc/apt/keyrings; $APT update >>$LOG 2>&
 curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /etc/apt/keyrings/winehq-archive.key
 curl -fsSL "https://dl.winehq.org/wine-builds/ubuntu/dists/$VERSION_CODENAME/winehq-$VERSION_CODENAME.sources" -o "/etc/apt/sources.list.d/winehq-$VERSION_CODENAME.sources"
 $APT update >>$LOG 2>&1; $APT install --install-recommends winehq-staging >>$LOG 2>&1
-$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps >>$LOG 2>&1
+$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps xdotool >>$LOG 2>&1
 if [ "$(free -m | awk '/Mem/{print $2}')" -lt 3500 ] && [ -z "$(swapon --noheadings)" ]; then fallocate -l 2G /swap-mt5 && chmod 600 /swap-mt5 && mkswap /swap-mt5 >>$LOG && swapon /swap-mt5 && echo '/swap-mt5 none swap sw 0 0' >> /etc/fstab; fi
 say "2/5 Setting up the panel..."
 id mt5 >/dev/null 2>&1 || useradd -r -m -d /opt/mt5 -s /usr/sbin/nologin mt5
