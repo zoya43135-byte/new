@@ -4,52 +4,13 @@ permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
+      - run: bash mt5/start.sh
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify nginx-light >/dev/null
-          pip install -q --break-system-packages selenium
-          printf 'testpass\n' | tigervncpasswd -f > vp; chmod 600 vp
-          nohup Xtigervnc :1 -geometry 1280x720 -localhost yes -rfbport 5901 -SecurityTypes VncAuth -PasswordFile vp >/dev/null 2>&1 &
-          nohup websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >/dev/null 2>&1 &
-          curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
-          O="-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=20"
-          (command -v nginx && sudo systemctl stop nginx) || true
-          nohup nginx -c $PWD/mt5/nginx.conf -g 'daemon off;' >ng.log 2>&1 &
-          nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6090 >1.log 2>&1 &
-          nohup ssh $O -R 80:127.0.0.1:6090 nokey@localhost.run < <(sleep infinity) >2.log 2>&1 &
-          nohup ssh -p 443 $O -R0:127.0.0.1:6090 a.pinggy.io < <(sleep infinity) >3.log 2>&1 &
-          curl -fsSL "$(gh api repos/ekzhang/bore/releases/latest --jq '.assets[]|select(.name|endswith("x86_64-unknown-linux-musl.tar.gz"))|.browser_download_url')" | tar xz
-          nohup ./bore local 6090 --to bore.pub >4.log 2>&1 &
-          sleep 20
-          cat > c.py <<'P'
-          import re,time
-          from selenium import webdriver
-          pats={'cloudflare':('1.log',r'https://[a-z0-9-]+\.trycloudflare\.com'),'lhr':('2.log',r'https://[a-z0-9.-]+\.lhr\.life'),'pinggy':('3.log',r'https://[a-z0-9.-]+\.pinggy[a-z-]*\.(?:link|net)'),'bore':('4.log',r'bore\.pub:\d+')}
-          def go(name,u):
-              o=webdriver.ChromeOptions(); [o.add_argument(a) for a in('--headless=new','--no-sandbox','--window-size=1000,700')]
-              o.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36')
-              o.set_capability('goog:loggingPrefs',{'browser':'ALL'}); d=webdriver.Chrome(options=o); d.set_page_load_timeout(40); r='?'
-              try:
-                  t=time.time(); d.get(u+'/vnc.html#autoconnect=true&resize=scale&password=testpass'); time.sleep(3)
-                  if 'Caution' in d.title:
-                      b=d.find_elements('css selector','button,input[type=submit],a.btn'); print('buttons',[x.text for x in b][:5],flush=True)
-                      if b: b[0].click(); time.sleep(3); d.get(u+'/vnc.html?z=1#autoconnect=true&resize=scale&password=testpass')
-                  time.sleep(8)
-                  r=f"{time.time()-t:.0f}s title={d.title!r} class={d.execute_script('return document.documentElement.className')!r} status={d.execute_script('var e=document.getElementById(\"noVNC_status\");return e&&e.textContent')!r}"
-                  r+=' log='+str([l['message'][-160:].replace(u[8:],'HOST') for l in d.get_log('browser') if l['level']=='SEVERE'][:2])
-              except Exception as e: r='ERR '+str(e)[:160].replace(u[8:],'HOST')
-              d.quit(); print(name,r,flush=True)
-          go('local','http://127.0.0.1:6090')
-          for k in range(2):
-              print('round',k,flush=True)
-              for n,(f,p) in pats.items():
-                  m=[x for x in re.findall(p,open(f,errors='replace').read()) if 'admin' not in x and 'dashboard' not in x]
-                  go(n,m[-1] if m[-1].startswith('http') else 'http://'+m[-1]) if m else print(n,'no url',flush=True)
-              if k<1: time.sleep(60)
-          P
-          timeout 560 python3 c.py > out.txt 2>&1 || true
-          tail -n 3 ng.log /tmp/ng.err 4.log >> out.txt 2>&1 || true
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/tunnel.txt" -f branch=mt5-out -f message=tunnel -f content="$(base64 -w0 out.txt)" --silent
+          timeout 420 bash mt5/exp.sh > out.txt 2>&1 || true
+          put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
+          for f in x y z; do [ -s /tmp/$f.png ] && convert /tmp/$f.png -resize 900x -quality 45 /tmp/$f.jpg && put /tmp/$f.jpg $f.jpg; done
+          put out.txt out.txt

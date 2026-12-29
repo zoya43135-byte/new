@@ -8,7 +8,7 @@ sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-bu
 sudo wget -qNP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
 sudo apt-get update -qq
 sudo apt-get install -y -qq --install-recommends winehq-staging >/dev/null
-sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify openbox imagemagick x11-apps xdotool >/dev/null
+sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify nginx-light openbox imagemagick x11-apps xdotool >/dev/null
 wine --version
 set +x
 PW=$(openssl rand -hex 32 | tr -d '01' | head -c 8)
@@ -16,7 +16,7 @@ echo "::add-mask::$PW"
 printf '%s' "$PW" > "$RUNNER_TEMP/pw"
 printf '%s\n' "$PW" | tigervncpasswd -f > "$RUNNER_TEMP/vncpw"; chmod 600 "$RUNNER_TEMP"/pw "$RUNNER_TEMP"/vncpw
 set -x
-nohup Xtigervnc :1 -geometry 1280x720 -depth 24 -localhost yes -rfbport 5901 -SecurityTypes VncAuth -PasswordFile "$RUNNER_TEMP/vncpw" >/tmp/vnc.log 2>&1 &
+nohup Xtigervnc :1 -geometry 1280x720 -depth 24 -localhost yes -rfbport 5901 -BlacklistThreshold 100000 -SecurityTypes VncAuth -PasswordFile "$RUNNER_TEMP/vncpw" >/tmp/vnc.log 2>&1 &
 sleep 3
 nohup openbox >/tmp/ob.log 2>&1 &
 nohup websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >/tmp/ws.log 2>&1 &
