@@ -6,9 +6,9 @@ sudo dpkg --add-architecture i386
 sudo mkdir -pm755 /etc/apt/keyrings
 sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
 sudo wget -qNP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
-sudo apt-get update -qq
-sudo apt-get install -y -qq --install-recommends winehq-staging >/dev/null
-sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify nginx-light openbox imagemagick x11-apps xdotool >/dev/null
+sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq --install-recommends winehq-staging >/dev/null
+sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify nginx-light openbox imagemagick x11-apps xdotool >/dev/null
 wine --version
 set +x
 PW=$(openssl rand -hex 32 | tr -d '01' | head -c 8)
@@ -20,9 +20,9 @@ nohup Xtigervnc :1 -geometry 1280x720 -depth 24 -localhost yes -rfbport 5901 -Bl
 sleep 3
 nohup openbox >/tmp/ob.log 2>&1 &
 nohup websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >/tmp/ws.log 2>&1 &
-WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -u; wineserver -w
-winecfg -v=win11; wineserver -w
-wget -qO /tmp/mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
+WINEDLLOVERRIDES="mscoree,mshtml=" timeout 120 wineboot -u || true; timeout 60 wineserver -w || wineserver -k
+timeout 60 winecfg -v=win11 || true; timeout 60 wineserver -w || wineserver -k
+wget -q -T 30 -t 3 -O /tmp/mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
 nohup wine /tmp/mt5setup.exe /auto >/tmp/setup.log 2>&1 &
 T="$WINEPREFIX/drive_c/Program Files/MetaTrader 5/terminal64.exe"
 for i in $(seq 40); do [ -f "$T" ] && break; sleep 5; done
