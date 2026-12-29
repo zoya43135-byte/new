@@ -8,7 +8,9 @@ fill() { # keep the MT5 window as large as the screen, whatever device is connec
   read -r SW SH < <(xdotool getdisplaygeometry); I=$(xwininfo -id "$W" 2>/dev/null) || return 0
   read -r X Y WW WH < <(awk '/Absolute|Width:|Height:/{printf "%s ",$NF} END{print ""}' <<<"$I")
   [ "$X" -ge 0 ] && [ "$X" -le 4 ] && [ "$Y" -ge 0 ] && [ "$Y" -le 30 ] && [ $((X+WW)) -ge $((SW-5)) ] && [ $((X+WW)) -le $((SW+1)) ] && [ $((Y+WH)) -ge $((SH-5)) ] && [ $((Y+WH)) -le $((SH+1)) ] && return 0
-  wmctrl -ir "$W" -b remove,maximized_vert,maximized_horz; sleep 0.3; wmctrl -ir "$W" -e "0,0,0,$SW,$SH"
+  # at most 3 tries for each screen size, so MT5 is never moved again and again
+  K="$W $SW $SH"; [ "$K" = "$LASTK" ] || { LASTK=$K; TRY=0; }; TRY=$((TRY+1)); [ $TRY -gt 3 ] && return 0
+  wmctrl -ir "$W" -b remove,maximized_vert,maximized_horz; sleep 0.3; wmctrl -ir "$W" -e "0,0,0,$SW,$SH"; sleep 1
 }
 trap 'stop; exit 0' TERM INT
 stop; miss=99

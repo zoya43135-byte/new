@@ -18,6 +18,10 @@ def build(p):
         if 'Result' in t: break
         time.sleep(1)
     return os.path.exists(out),'\n'.join(l.split('\\')[-1] for l in t.splitlines() if ' error ' in l)[:1200]
+def load():
+    def cpu(): v=[int(x) for x in open('/proc/stat').readline().split()[1:9]]; return sum(v),v[3]+v[4],v[7]
+    a=cpu(); time.sleep(1); b=cpu(); t=max(1,b[0]-a[0]); m={l.split(':')[0]:int(l.split()[1])//1024 for l in open('/proc/meminfo')}; d=os.statvfs('/')
+    return dict(cores=os.cpu_count(),cpu=round(100*(1-(b[1]-a[1])/t)),stolen=round(100*(b[2]-a[2])/t),ram=m['MemTotal']-m['MemAvailable'],ram_total=m['MemTotal'],swap=m['SwapTotal']-m['SwapFree'],disk=round((d.f_blocks-d.f_bfree)*d.f_frsize/1e9,1),disk_total=round(d.f_blocks*d.f_frsize/1e9))
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def log_message(s,*a): pass
@@ -33,6 +37,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p=='/': return s.out(200,HTML,'text/html; charset=utf-8')
         if not s.ok(): return s.out(401,{'msg':'Sign in first.'})
         if p=='/auth': return s.out(200,{})
+        if p=='/api/load': return s.out(200,load())
         s.out(404,{'msg':'Not found.'})
     def do_POST(s):
         n=int(s.headers.get('Content-Length') or 0); u=urllib.parse.urlparse(s.path)

@@ -19,7 +19,7 @@ dialog{border:0;border-radius:12px;padding:18px;width:min(420px,92vw);color:#162
 <h2>Show or hide</h2><div class="row"><button class="b" id="vm">Prices</button><button class="b" id="vn">Bots</button><button class="b" id="vt">Trades</button></div><button class="b" id="tl">Arrange charts</button>
 <h2>Screen</h2><div class="row"><button class="b" id="z1" aria-pressed="true">1x</button><button class="b" id="z2">1.5x</button><button class="b" id="z3">2x</button></div><button class="b" id="mv" hidden>Move the screen</button><button class="b" id="fs">Full screen</button>
 <h2>Typing</h2><button class="b" id="kk">Keyboard</button><button class="b" id="pa">Paste text</button>
-<h2>Help</h2><button class="b" id="re">Restart MT5</button></nav></div>
+<h2>Help</h2><button class="b" id="ld">Server load</button><button class="b" id="re">Restart MT5</button></nav></div>
 <input id="file" type="file" hidden><input id="kb" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Keyboard input for MT5" tabindex="-1">
 <div id="say" role="status" hidden></div><dialog id="pd"><label for="pt">Click a box in MT5 first, then paste your text here</label><textarea id="pt"></textarea><div><button id="px" type="button">Cancel</button><button class="go" id="po" type="button">Send to MT5</button></div></dialog>
 <script type="module">
@@ -33,10 +33,11 @@ $('tab').onclick=()=>menu(true);$('x').onclick=$('shade').onclick=()=>menu(false
 // Ask the server for a screen of the same shape as this window, never smaller than MT5's own dialogs need
 function fit(){if(!live||!rfb)return;if(!rfb._supportsSetDesktopSize)return setTimeout(fit,300);const w=innerWidth,h=innerHeight,k=Math.max(1,(touch?720:1180)/w,(touch?570:680)/h);try{RFB.messages.setDesktopSize(rfb._sock,Math.round(w*k),Math.round(h*k),rfb._screenID,rfb._screenFlags)}catch(_){}}
 let lw=0;addEventListener('resize',()=>{if(document.activeElement==$('kb')&&innerWidth==lw)return;clearTimeout(rt);rt=setTimeout(()=>{lw=innerWidth;setZoom(zoom);fit()},350)});
+let ht,asleep=false;document.addEventListener('visibilitychange',()=>{clearTimeout(ht);if(document.hidden)ht=setTimeout(()=>{if(live){asleep=true;rfb.disconnect()}},60000);else if(asleep){asleep=false;open_()}else fit()});
 async function open_(){let r;try{r=await fetch('/auth')}catch(_){stat('No connection. Retrying...',false);return setTimeout(open_,3000)}if(!r.ok)return out();
 $('in').hidden=true;$('app').hidden=false;RFB??=(await import('/screen/core/rfb.js')).default;$('cv').replaceChildren();stat('Connecting...',false);
 rfb=new RFB($('cv'),`wss://${location.host}/ws`,{shared:true});rfb.scaleViewport=true;rfb.resizeSession=false;rfb.background='#10171d';
-rfb.addEventListener('connect',()=>{lw=innerWidth;stat('Connected',true);fit()});rfb.addEventListener('disconnect',()=>{stat('Reconnecting...',false);setTimeout(open_,2500)})}
+rfb.addEventListener('connect',()=>{lw=innerWidth;stat('Connected',true);fit()});rfb.addEventListener('disconnect',()=>{stat('Reconnecting...',false);if(!asleep)setTimeout(open_,2500)})}
 $('in').onsubmit=async e=>{e.preventDefault();try{const [ok,j]=await post('/api/login',$('lp').value);if(ok){$('lp').value='';$('lm').textContent='';$('lp').blur();open_()}else $('lm').textContent=j.msg||'Try again.'}catch(_){$('lm').textContent='No connection. Try again.'}};
 $('up').onclick=()=>{menu(false);$('file').click()};
 $('file').onchange=async()=>{const x=$('file').files[0];if(!x)return;say('Uploading '+x.name+'...',1);try{const [ok,j]=await post('/api/upload?name='+encodeURIComponent(x.name),x);say(ok?j.msg+(j.kind=='.set'?'\nIn the bot window open Inputs and press Load.':'\nClick the chart you want, then double-click the bot under Expert Advisors. If it is not listed, right-click Expert Advisors and choose Refresh.'):j.msg||'Upload failed. Try again.',!ok)}catch(_){say('Upload failed. Check your connection and try again.')}$('file').value=''};
@@ -55,6 +56,7 @@ addEventListener('keydown',e=>{if(live&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCas
 $('kk').hidden=!touch;$('kk').onclick=()=>{menu(false);$('kb').value='  ';$('kb').focus()};
 $('kb').oninput=e=>{const k=$('kb');if(!live)return;if(e.inputType=='deleteContentBackward')rfb.sendKey(0xff08,'Backspace');else for(const c of e.data||'')rfb.sendKey(c.codePointAt(0)<256?c.codePointAt(0):0x1000000+c.codePointAt(0));if(!e.isComposing)k.value='  '};
 $('kb').onkeydown=e=>{const m={Enter:0xff0d,Tab:0xff09};if(m[e.key]){e.preventDefault();rfb.sendKey(m[e.key],e.key)}};
+$('ld').onclick=async()=>{menu(false);say('Measuring...',1);try{let q=[];for(let i=0;i<4;i++){const a=performance.now();await fetch('/auth');q.push(performance.now()-a)}const r=await fetch('/api/load');if(!r.ok)return out();const l=await r.json();say(`CPU: ${l.cpu}% of ${l.cores} cores${l.stolen>4?` (${l.stolen}% taken by the VPS provider)`:''}\nRAM: ${l.ram} of ${l.ram_total} MB${l.swap>50?`, swap ${l.swap} MB`:''}\nDisk: ${l.disk} of ${l.disk_total} GB\nYour connection: ${Math.round(Math.min(...q))} ms`,1)}catch(_){say('No connection. Try again.')}};
 $('re').onclick=async()=>{menu(false);if(confirm('Restart MT5? Bots pause for about 30 seconds.'))try{say((await post('/api/restart',''))[1].msg||'Try again.')}catch(_){say('No connection. Try again.')}};
 open_();
 </script></body></html>

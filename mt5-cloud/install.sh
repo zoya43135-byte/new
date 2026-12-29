@@ -29,7 +29,7 @@ fi
 rm -f /opt/mt5/state/run /opt/mt5/state/finding
 chown -R mt5:mt5 /opt/mt5/state; chmod 700 /opt/mt5/state; chmod 750 /opt/mt5; chown mt5:mt5 /opt/mt5
 unit() { printf '[Unit]\nDescription=MT5 Cloud %s\nAfter=network-online.target %s\nWants=network-online.target\n[Service]\nUser=mt5\nEnvironment=HOME=/opt/mt5 DISPLAY=:7 WINEPREFIX=/opt/mt5/wine WINEDEBUG=-all\nExecStart=%s\nRestart=always\nRestartSec=3\n%s\n[Install]\nWantedBy=multi-user.target\n' "$1" "$2" "$3" "${4:-}" > /etc/systemd/system/mt5-$1.service; }
-unit screen "" "/usr/bin/Xtigervnc :7 -geometry 1440x810 -depth 24 -localhost yes -rfbport 5907 -SecurityTypes None"
+unit screen "" "/usr/bin/Xtigervnc :7 -geometry 1440x810 -depth 24 -localhost yes -FrameRate 20 -rfbport 5907 -SecurityTypes None"
 unit wm mt5-screen.service /usr/bin/openbox
 unit view mt5-screen.service "/usr/bin/websockify 127.0.0.1:6087 127.0.0.1:5907"
 unit terminal mt5-screen.service "/bin/bash /opt/mt5/app/terminal.sh" $'TimeoutStopSec=60\nKillMode=mixed'

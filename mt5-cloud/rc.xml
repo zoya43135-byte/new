@@ -6,4 +6,5 @@
 <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind><mousebind button="Right" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
 <context name="Titlebar"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind><mousebind button="Left" action="Drag"><action name="If"><maximized>no</maximized><then><action name="Move"/></then></action></mousebind></context>
 <context name="Close"><mousebind button="Left" action="Click"><action name="Close"/></mousebind></context></mouse>
+<applications><application name="terminal64.exe" type="normal"><decor>no</decor></application></applications>
 </openbox_config>
