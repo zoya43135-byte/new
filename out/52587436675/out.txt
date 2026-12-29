@@ -1,0 +1,133 @@
+total 288600
+drwxr-xr-x 10 runner runner      4096 Dec 29 18:41 .
+drwxr-xr-x  7 runner runner      4096 Dec 29 18:40 ..
+drwxr-xr-x  5 runner runner      4096 Dec 29 18:41 Bases
+drwxr-xr-x  3 runner runner      4096 Dec 29 18:41 Config
+drwxr-xr-x 12 runner runner      4096 Dec 29 18:41 MQL5
+-rwxr-xr-x  1 runner runner  74876856 Dec 29 18:40 MetaEditor64.exe
+drwxr-xr-x  5 runner runner      4096 Dec 29 18:40 Profiles
+drwxr-xr-x  2 runner runner      4096 Dec 29 18:40 Sounds
+-rw-r--r--  1 runner runner    410598 Dec 29 18:40 Terminal.ico
+drwxr-xr-x  2 runner runner      4096 Dec 29 18:41 Tester
+drwxr-xr-x  3 runner runner      4096 Dec 29 18:41 llm-agent
+drwxr-xr-x  2 runner runner      4096 Dec 29 18:41 logs
+-rwxr-xr-x  1 runner runner  27958344 Dec 29 18:40 metatester64.exe
+-rwxr-xr-x  1 runner runner 168445544 Dec 29 18:40 terminal64.exe
+-rwxr-xr-x  1 runner runner  23784536 Dec 29 18:40 uninstall.exe
+Experts
+Files
+Images
+Include
+Indicators
+Libraries
+Profiles
+Scripts
+Services
+logs
+Arrays
+Canvas
+ChartObjects
+Charts
+Controls
+=== 1 relative, portable
+
+real	0m1.347s
+user	0m0.003s
+sys	0m0.051s
+rc=1
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T1.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T1.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T1.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/Bulls.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/Bears.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/BW-ZoneTrade.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/Awesome_Oscillator.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/BB.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/CCI.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/Canvas/FlameChart.ex5
+   0:31 C:\Program Files\MetaTrader 5\metaeditor64.exe /portable /compile:C:\Program Files\MetaTrader 5\MQL5 /inc:C:\Program Files\MetaTrader
+=== 2 relative, no portable
+rc=1
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T2.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T2.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/DEMA.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/DeMarker.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/CHO.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/ColorCandlesDaily.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/Custom Moving Average.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/ColorLine.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/CHV.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Indicators/Examples/ColorBars.ex5
+/home/runner/.mt5/drive_c/t2.log
+   0:34 C:\Program Files\MetaTrader 5\metaeditor64.exe /portable /compile:C:\Program Files\MetaTrader 5\MQL5 /inc:C:\Program Files\MetaTrader
+=== 3 nospace dir
+rc=1
+T3.ex5
+T3.log
+T3.mq5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/AccountInfo/AccountInfoSample.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Double/BitonicSort.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Double/Wavelet.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Double/MatrixMult.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Double/FFT.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Float/BitonicSort.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Float/FFT.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/ArrayDouble/ArrayDoubleSample.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/ObjectChart/ObjChartSample.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/ObjectSphere/SphereSample.ex5
+   1:03 C:\Program Files\MetaTrader 5\metaeditor64.exe /portable /compile:C:\Program Files\MetaTrader 5\MQL5 /inc:C:\Program Files\MetaTrader
+=== 4 wine messages
+061c:fixme:uxtheme:SetPreferredAppMode 0: stub
+0628:fixme:kernelbase:AppPolicyGetThreadInitializationType FFFFFFFFFFFFFFFA, 000000D2079BFF50
+061c:fixme:kernelbase:AppPolicyGetProcessTerminationMethod FFFFFFFFFFFFFFFA, 000000D1FDD8FEE0
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261229.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/PositionInfo/PositionInfoSample.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/SymbolInfo/SymbolInfoSample.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Seascape/Seascape.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Float/Wavelet.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OpenCL/Float/MatrixMult.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/Remnant 3D/Remnant 3D.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Scripts/Examples/OrderInfo/OrderInfoSample.ex5
+/home/runner/.mt5/drive_c/b/T3.log
+=== 5 terminal closed
+rc=1
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T5.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T5.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T5.ex5
+=== 6 editor window + F7
+12582913
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T6.ex5
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+/home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T6.ex5
+   0:00 start.exe /exec MetaEditor64.exe /portable
+   0:03 C:\Program Files\MetaTrader 5\MetaEditor64.exe /portable MQL5\Experts\T6.mq5
+--- /home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/metaeditor.log
+0	2026.12.29 18:42:17.496	Compiler	compiled SymbolInfoSample.mq5
+
+0	2026.12.29 18:42:41.856	Compile	MQL5\Experts\T5.mq5 - 0 errors, 0 warnings, 572 ms elapsed, cpu='X64 Regular'
+
+0	2026.12.29 18:42:45.809	MCP	started on 127.0.0.1:22345
+0	2026.12.29 18:43:04.680	Compile	C:\Program Files\MetaTrader 5\MQL5\Experts\T6.mq5 - 0 errors, 0 warnings, 621 ms elapsed, cpu='AVX2 + FMA3'
+--- /home/runner/.mt5/drive_c/Program Files/MetaTrader 5/logs/20261229.log
+DS	0	18:41:11.042	Terminal	C:\Program Files\MetaTrader 5
+GD	0	18:41:11.054	MCP	started on 127.0.0.1:22346
+PN	0	18:41:11.092	Compiler	full recompilation has been started
+QD	0	18:42:11.991	LiveUpdate	new version build 6410 (IDE: 6410, Tester: 6410) is available
+LN	0	18:42:13.119	LiveUpdate	'mt5onnx64' downloaded and updated (43682 kb)
+HE	0	18:42:13.123	LiveUpdate	downloaded successfully
+--- /home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T5.log
+ : information: generating code 90%
+ : information: generating code 93%
+ : information: generating code 95%
+ : information: generating code 100%
+ : information: code generated
+Result: 0 errors, 0 warnings, 572 ms elapsed, cpu='X64 Regular'
+--- /home/runner/.mt5/drive_c/Program Files/MetaTrader 5/MQL5/Experts/T1.log
+ : information: generating code 90%
+ : information: generating code 93%
+ : information: generating code 95%
+ : information: generating code 100%
+ : information: code generated
+Result: 0 errors, 0 warnings, 772 ms elapsed, cpu='X64 Regular'
