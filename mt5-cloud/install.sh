@@ -1,0 +1,81 @@
+#!/bin/bash
+# MT5 Cloud installer for an empty Ubuntu 22.04/24.04 server. Usage: bash install.sh [your-domain]
+set -euo pipefail
+SRC=${SRC:-https://raw.githubusercontent.com/zoya43135-byte/new/mt5-cloud/mt5-cloud}; LOG=/var/log/mt5-cloud-install.log
+say() { echo "[MT5 Cloud] $*"; }; die() { say "STOPPED: $*"; exit 1; }
+trap 'say "Something failed at line $LINENO. Last lines of $LOG:"; tail -n 15 $LOG' ERR
+[ "$(id -u)" = 0 ] || die "run this as root."
+. /etc/os-release; [[ "$ID $VERSION_ID" =~ ^ubuntu\ (22.04|24.04)$ ]] || die "this needs Ubuntu 22.04 or 24.04."
+[ "$(uname -m)" = x86_64 ] || die "this needs a normal 64-bit Intel/AMD server."
+systemctl is-active -q mt5-caddy 2>/dev/null || for p in 80 443; do [ -z "$(ss -Hltn "sport = :$p")" ] || die "port $p is already used by another program. Use an empty server."; done
+[ "$(df --output=avail -m / | tail -1)" -gt 8000 ] || die "8 GB of free disk space is needed."
+: > $LOG; export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT="apt-get -y -qq -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3"
+say "1/5 Installing Wine and tools (3-6 minutes)..."
+dpkg --add-architecture i386; mkdir -p /etc/apt/keyrings; $APT update >>$LOG 2>&1; $APT install curl ca-certificates >>$LOG 2>&1
+curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /etc/apt/keyrings/winehq-archive.key
+curl -fsSL "https://dl.winehq.org/wine-builds/ubuntu/dists/$VERSION_CODENAME/winehq-$VERSION_CODENAME.sources" -o "/etc/apt/sources.list.d/winehq-$VERSION_CODENAME.sources"
+$APT update >>$LOG 2>&1; $APT install --install-recommends winehq-staging >>$LOG 2>&1
+$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps >>$LOG 2>&1
+if [ "$(free -m | awk '/Mem/{print $2}')" -lt 3500 ] && [ -z "$(swapon --noheadings)" ]; then fallocate -l 2G /swap-mt5 && chmod 600 /swap-mt5 && mkswap /swap-mt5 >>$LOG && swapon /swap-mt5 && echo '/swap-mt5 none swap sw 0 0' >> /etc/fstab; fi
+say "2/5 Setting up the panel..."
+id mt5 >/dev/null 2>&1 || useradd -r -m -d /opt/mt5 -s /usr/sbin/nologin mt5
+mkdir -p /opt/mt5/app /opt/mt5/state
+for f in panel.py panel.html terminal.sh; do case $SRC in http*) curl -fsSL "$SRC/$f" -o /opt/mt5/app/$f;; *) cp "$SRC/$f" /opt/mt5/app/$f;; esac; done
+PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(14)))")
+printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > /opt/mt5/state/panel.hash
+chown -R mt5:mt5 /opt/mt5/state; chmod 700 /opt/mt5/state; chmod 750 /opt/mt5; chown mt5:mt5 /opt/mt5
+unit() { printf '[Unit]\nDescription=MT5 Cloud %s\nAfter=network-online.target %s\nWants=network-online.target\n[Service]\nUser=mt5\nEnvironment=HOME=/opt/mt5 DISPLAY=:7 WINEPREFIX=/opt/mt5/wine WINEDEBUG=-all\nExecStart=%s\nRestart=always\nRestartSec=3\n%s\n[Install]\nWantedBy=multi-user.target\n' "$1" "$2" "$3" "${4:-}" > /etc/systemd/system/mt5-$1.service; }
+unit screen "" "/usr/bin/Xtigervnc :7 -geometry 1280x720 -depth 24 -localhost yes -rfbport 5907 -SecurityTypes None"
+unit wm mt5-screen.service /usr/bin/openbox
+unit view mt5-screen.service "/usr/bin/websockify 127.0.0.1:6087 127.0.0.1:5907"
+unit terminal mt5-screen.service "/bin/bash /opt/mt5/app/terminal.sh" "TimeoutStopSec=60"
+unit panel mt5-screen.service "/usr/bin/python3 /opt/mt5/app/panel.py"
+systemctl daemon-reload; systemctl stop mt5-terminal 2>/dev/null || true; systemctl enable --now mt5-screen mt5-wm mt5-view >>$LOG 2>&1; sleep 3
+say "3/5 Installing MetaTrader 5 (2-4 minutes)..."
+T="/opt/mt5/wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
+as() { runuser -u mt5 -- env HOME=/opt/mt5 DISPLAY=:7 WINEPREFIX=/opt/mt5/wine WINEDEBUG=-all "$@"; }
+if [ ! -f "$T" ]; then
+  cd /opt/mt5
+  as env WINEDLLOVERRIDES="mscoree,mshtml=" timeout 180 wineboot -u >>$LOG 2>&1 || true; as timeout 60 wineserver -w || as wineserver -k || true
+  as timeout 60 winecfg -v=win11 >>$LOG 2>&1 || true
+  as curl -fsSL -o /opt/mt5/mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
+  as nohup wine /opt/mt5/mt5setup.exe /auto >>$LOG 2>&1 &
+  for i in $(seq 72); do [ -f "$T" ] && break; sleep 5; done; [ -f "$T" ] || die "MetaTrader 5 did not install. See $LOG."
+  sleep 40; as wineserver -k || true; sleep 3
+  cd "$(dirname "$T")"; as nohup wine terminal64.exe /portable >>$LOG 2>&1 &
+  for i in $(seq 40); do [ -d "$(dirname "$T")/MQL5/Experts" ] && break; sleep 3; done; sleep 60; as wineserver -k || true; cd /; rm -f /opt/mt5/mt5setup.exe
+fi
+say "4/5 Setting up the secure web address..."
+IP=$(curl -4 -fsS --max-time 15 https://api.ipify.org || hostname -I | awk '{print $1}'); DOMAIN=${1:-${IP//./-}.sslip.io}
+if [ ! -x /usr/local/bin/mt5-caddy ]; then
+  V=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/caddyserver/caddy/releases/latest | sed 's#.*/v##')
+  curl -fsSL "https://github.com/caddyserver/caddy/releases/download/v$V/caddy_${V}_linux_amd64.tar.gz" | tar xz -C /tmp caddy; install -m755 /tmp/caddy /usr/local/bin/mt5-caddy
+fi
+cat > /opt/mt5/app/Caddyfile <<C
+$DOMAIN {
+	handle /ws {
+		forward_auth 127.0.0.1:8090 {
+			uri /auth
+		}
+		reverse_proxy 127.0.0.1:6087
+	}
+	handle_path /screen/* {
+		forward_auth 127.0.0.1:8090 {
+			uri /auth
+		}
+		root * /usr/share/novnc
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8090
+	}
+}
+C
+unit caddy mt5-panel.service "/usr/local/bin/mt5-caddy run --config /opt/mt5/app/Caddyfile --adapter caddyfile" "AmbientCapabilities=CAP_NET_BIND_SERVICE"
+if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow 80/tcp >>$LOG; ufw allow 443/tcp >>$LOG; fi
+systemctl daemon-reload; systemctl enable mt5-panel mt5-terminal mt5-caddy >>$LOG 2>&1; systemctl restart mt5-panel mt5-terminal mt5-caddy
+say "5/5 Checking..."
+OK=; for i in $(seq 30); do curl -fsS -o /dev/null --max-time 8 ${CURLK:-} "https://$DOMAIN/" 2>>$LOG && OK=1 && break; sleep 4; done
+echo; [ -n "$OK" ] && say "READY" || say "Installed, but https://$DOMAIN did not open yet. Check that ports 80 and 443 are open in your provider's firewall."
+echo "  Link:     https://$DOMAIN"; echo "  Password: $PW"; echo "  (Save this password. Running the installer again makes a new one.)"
