@@ -1,0 +1,47 @@
+install rc=0 303s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+  Link:     https://localhost
+  Password: (hidden)
+  (Save this password. For a new one: rm /opt/mt5/state/panel.hash and run this again.)
+wrong password -> Wrong password.
+live after 2 s
+screen size 1366 607
+active window Window 12582940   Position: 297,136 (screen: 0)   Geometry: 696x518
+upload Gold Test Bot.mq5 -> Gold_Test_Bot.mq5 is ready. | In the Navigator open Expert Advisors and drag it onto a chart. If it is not listed, right-click Expert Advisors and choose Refresh.
+upload Bad.mq5 -> The code did not compile: | Bad.mq5(1,21) : error 256: undeclared identifier 'nope'
+upload My Robo.ex5 -> My_Robo.ex5 is ready. | In the Navigator open Expert Advisors and drag it onto a chart. If it is not listed, right-click Expert Advisors and choose Refresh.
+navigator window 
+restart ->  | new process True 2
+after crash, running: 2
+after connection drop -> Live
+errors ['https://localhost/auth - Failed to load resource: the server responded with a status of 401 ()', 'https://localhost/favicon.ico - Failed to load resource: the server responded with a status of 401 ()', 'https://localhost/api/login - Failed to load resource: the server responded with a status of 403 ()', 'https://localhost/api/upload?name=Bad.mq5 - Failed to load resource: the server responded with a status of 400 ()']
+no sign-in /auth 401
+no sign-in /screen/core/rfb.js 401
+no sign-in /ws 401
+reinstall: [MT5 Cloud] READY |   Link:     https://localhost |   Password: (same as before) |   (Save this password. For a new one: rm /opt/mt5/state/panel.hash and run this again.)
+old password still works: 200
+active active active active active active
+Dec 29 20:49:41 runnervmqxpcs bash[12076]:                            Available namespaces: ipc, mnt, net, pid, user, uts
+Dec 29 20:49:41 runnervmqxpcs bash[12076]:  -h, --help     display this help and exit
+Dec 29 20:49:41 runnervmqxpcs bash[12076]:  -V, --version  output version information and exit
+Dec 29 20:49:41 runnervmqxpcs bash[12076]: For more details see pgrep(1).
+Dec 29 20:49:41 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 10926 (explorer.exe) with signal SIGKILL.
+Dec 29 20:49:41 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 10980 (history symbol ) with signal SIGKILL.
+Dec 29 20:49:41 runnervmqxpcs systemd[1]: mt5-terminal.service: Deactivated successfully.
+Dec 29 20:49:41 runnervmqxpcs systemd[1]: Stopped MT5 Cloud terminal.
+Dec 29 20:49:41 runnervmqxpcs systemd[1]: mt5-terminal.service: Consumed 31.242s CPU time.
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: Stopping MT5 Cloud panel...
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: Started MT5 Cloud terminal.
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: mt5-panel.service: Deactivated successfully.
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: Stopped MT5 Cloud panel.
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: mt5-panel.service: Consumed 1.929s CPU time.
+Dec 29 20:49:45 runnervmqxpcs systemd[1]: Started MT5 Cloud panel.
+               total        used        free      shared  buff/cache   available
+Mem:           15988        1021        2858          50       12109       14570
+3.1G	/opt/mt5
