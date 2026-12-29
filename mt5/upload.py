@@ -35,7 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
         data=s.rfile.read(n)
         if not hmac.compare_digest((s.headers.get('X-Pass') or '').strip().encode(),PW.encode()): time.sleep(2); return s.say(403,'Wrong password.')
         q=urllib.parse.parse_qs(urllib.parse.urlparse(s.path).query); kind=q.get('kind',[''])[0]
-        name=re.sub(r'[^A-Za-z0-9 _.()-]','_',os.path.basename(q.get('name',[''])[0].replace('\\','/'))).strip(' .'); ext=name.lower()[-4:]
+        name=re.sub(r'[^A-Za-z0-9_.-]+','_',os.path.basename(q.get('name',[''])[0].replace('\\','/'))).strip(' .'); ext=name.lower()[-4:]
         if kind not in('Experts','Indicators','Presets') or ext not in(('.set',) if kind=='Presets' else ('.ex5','.mq5')) or len(name)<5: return s.say(400,'Use a .set file for settings, or a .ex5 / .mq5 file for a bot or indicator.')
         with lock:
             res=[]
