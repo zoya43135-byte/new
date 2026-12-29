@@ -16,8 +16,11 @@ def build(p):
     if os.path.exists(log): os.remove(log)
     out=p[:-4]+'.ex5'
     if os.path.exists(out): os.remove(out)
-    try: subprocess.run(['wine',PROG+'/MetaEditor64.exe' if os.path.exists(PROG+'/MetaEditor64.exe') else PROG+'/metaeditor64.exe','/portable','/compile:'+win(p),'/log:C:\\build.log'],timeout=90,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    except subprocess.TimeoutExpired: pass
+    exe=next((e for e in os.listdir(PROG) if e.lower()=='metaeditor64.exe'),'MetaEditor64.exe')
+    bat=PFX+'/build.bat'; open(bat,'w').write('@echo off\r\nstart "" /wait "%s" /portable /compile:"%s" /log:"C:\\build.log"\r\n'%(win(PROG+'/'+exe),win(p)))
+    t0=time.time()
+    try: r=subprocess.run(['wine','cmd','/c','C:\\build.bat'],timeout=90,capture_output=True); print('compile',exe,r.returncode,round(time.time()-t0),'s log',os.path.exists(log),r.stderr[-200:],flush=True)
+    except subprocess.TimeoutExpired: print('compile timeout',flush=True)
     t=open(log,'rb').read().decode('utf-16','replace') if os.path.exists(log) else ''
     return os.path.exists(out),'\n'.join(l.split('\\')[-1] for l in t.splitlines() if ' error ' in l or 'Result' in l)[:1500]
 class H(http.server.BaseHTTPRequestHandler):
