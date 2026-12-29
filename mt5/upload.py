@@ -12,16 +12,16 @@ def roots():
     return [d for d in [PROG+'/MQL5']+glob.glob(PFX+'/users/*/AppData/Roaming/MetaQuotes/Terminal/*/MQL5') if os.path.isdir(d)]
 def win(p): return 'C:'+p[len(PFX):].replace('/','\\')
 def build(p):
-    log=PFX+'/build.log'
-    if os.path.exists(log): os.remove(log)
-    out=p[:-4]+'.ex5'
-    if os.path.exists(out): os.remove(out)
-    exe=next((e for e in os.listdir(PROG) if e.lower()=='metaeditor64.exe'),'MetaEditor64.exe')
-    bat=PFX+'/build.bat'; open(bat,'w').write('@echo off\r\nstart "" /wait "%s" /portable /compile:"%s" /log:"C:\\build.log"\r\n'%(win(PROG+'/'+exe),win(p)))
-    t0=time.time()
-    try: r=subprocess.run(['wine','cmd','/c','C:\\build.bat'],timeout=90,capture_output=True); print('compile',exe,r.returncode,round(time.time()-t0),'s log',os.path.exists(log),r.stderr[-200:],flush=True)
-    except subprocess.TimeoutExpired: print('compile timeout',flush=True)
-    t=open(log,'rb').read().decode('utf-16','replace') if os.path.exists(log) else ''
+    # MetaEditor only accepts the path relative to its own folder; it writes <name>.log next to the source and exits with 1 on success
+    out,log=p[:-4]+'.ex5',p[:-4]+'.log'
+    for f in(out,log):
+        if os.path.exists(f): os.remove(f)
+    try: subprocess.run(['wine','MetaEditor64.exe','/portable','/compile:'+os.path.relpath(p,PROG).replace('/','\\'),'/log'],cwd=PROG,timeout=90,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired: pass
+    for _ in range(30):
+        t=open(log,'rb').read().decode('utf-16','replace') if os.path.exists(log) else ''
+        if 'Result' in t: break
+        time.sleep(1)
     return os.path.exists(out),'\n'.join(l.split('\\')[-1] for l in t.splitlines() if ' error ' in l or 'Result' in l)[:1500]
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
@@ -41,7 +41,7 @@ class H(http.server.BaseHTTPRequestHandler):
             res=[]
             for r in roots():
                 os.makedirs(r+'/'+kind,exist_ok=True); p=f'{r}/{kind}/{name}'; open(p,'wb').write(data)
-                if ext=='.mq5': res.append(build(p))
+                if ext=='.mq5' and r.startswith(PROG): res.append(build(p))
         if not roots(): return s.say(503,'MT5 is not ready yet. Try again in a minute.')
         if res and not res[0][0]: return s.say(200,'Uploaded, but the code did not compile:\n'+(res[0][1] or 'No details from the compiler.'))
         s.say(200,'Done: '+name+(' (compiled)' if res else '')+'\nIn MT5, right-click "'+('Expert Advisors' if kind=='Experts' else kind)+'" in the Navigator and choose Refresh.' if kind!='Presets' else 'Done: '+name+'\nIn the bot window open Inputs, then Load.')

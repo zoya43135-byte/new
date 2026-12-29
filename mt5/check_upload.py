@@ -8,7 +8,8 @@ o=webdriver.ChromeOptions(); [o.add_argument(a) for a in('--headless=new','--no-
 d=webdriver.Chrome(options=o); d.set_page_load_timeout(40)
 d.get(u+'/upload'); time.sleep(2)
 if 'Caution' in d.title: d.find_elements('css selector','button')[0].click(); time.sleep(3); d.get(u+'/upload'); time.sleep(2)
-for f,p in(('UploadTest','wrong'),('UploadTest',pw),('BadTest',pw)):
+open('/tmp/My Upload Test.mq5','w').write('#include <Trade/Trade.mqh>\nCTrade t;\nint OnInit(){return INIT_SUCCEEDED;}\nvoid OnTick(){}\n')
+for f,p in(('UploadTest','wrong'),('UploadTest',pw),('My Upload Test',pw),('BadTest',pw)):
     d.find_element('id','file').send_keys(f'/tmp/{f}.mq5'); e=d.find_element('id','pw'); e.clear(); e.send_keys(p); d.find_element('id','b').click()
     for i in range(110):
         time.sleep(1); m=d.find_element('id','m').text
