@@ -1,0 +1,77 @@
+#!/bin/bash
+# mt5: add and manage clients on this server
+set -euo pipefail
+R=/opt/mt5c; P='drive_c/Program Files/MetaTrader 5'; [ "$(id -u)" = 0 ] || { echo "Run this as root."; exit 1; }
+die() { echo "$*"; exit 1; }
+num() { awk -v n="$1" '$2==n{print $1}' $R/_clients 2>/dev/null; }
+need() { [ -n "${1:-}" ] || die "Which client? Example: mt5 $CMD ali"; N=$(num "$1"); [ -n "$N" ] || die "There is no client called '$1'. See: mt5 list"; }
+base() { cat $R/_domain; }
+setpw() { PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(12)))"); printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > "$R/$1/state/panel.hash"; chown "mt5c$2:" "$R/$1/state/panel.hash"; chmod 600 "$R/$1/state/panel.hash"; }
+web() { /usr/local/bin/mt5-caddy reload --config /opt/mt5/app/Caddyfile --adapter caddyfile >/dev/null 2>&1 || systemctl restart mt5-caddy; }
+template() { # a clean MT5 with nobody's account, bots, charts or history in it
+  [ -e $R/_template/.done ] && return 0; echo "Preparing a clean MT5 (first time only)..."
+  S=/opt/mt5/wine; T=$R/_template; rm -rf $T; mkdir -p "$T/$P/Config" $T/drive_c/users
+  cp -a $S/drive_c/windows $T/drive_c/; for d in "Program Files" "Program Files (x86)" ; do mkdir -p "$T/drive_c/$d"; find "$S/drive_c/$d" -mindepth 1 -maxdepth 1 ! -name 'MetaTrader 5' -exec cp -a {} "$T/drive_c/$d/" \;; done
+  mkdir -p $T/drive_c/ProgramData; find "$S/$P" -maxdepth 1 -type f \( -iname '*.exe' -o -iname '*.dll' -o -iname '*.ico' \) -exec cp -a {} "$T/$P/" \;
+  [ -f "$S/$P/Config/servers.dat" ] && cp -a "$S/$P/Config/servers.dat" "$T/$P/Config/"
+  rm -rf $T/drive_c/windows/temp/* $T/drive_c/windows/Installer/*.tmp
+  for f in system.reg user.reg userdef.reg; do python3 - "$S/$f" "$T/$f" <<'Y'
+import re,sys
+t=open(sys.argv[1],encoding='utf-8',errors='surrogateescape').read(); b=re.split(r'(?m)^(?=\[)',t)
+open(sys.argv[2],'w',encoding='utf-8',errors='surrogateescape').write(''.join(x for x in b if not re.match(r'\[[^\]]*(MetaQuotes|RecentDocs|ComDlg32)',x)))
+Y
+  done
+  cp -a $S/.update-timestamp $T/ 2>/dev/null || true; mkdir -p $T/dosdevices; ln -s ../drive_c $T/dosdevices/c:; ln -s / $T/dosdevices/z:
+  chown -R root:root $T; chmod -R go-w $T; touch $T/.done
+}
+CMD=${1:-help}; NAME=${2:-}
+case $CMD in
+add)
+  [[ "$NAME" =~ ^[a-z][a-z0-9-]{1,19}$ ]] || die "Use a short name: small letters, digits or -, for example: mt5 add ali"
+  [ -z "$(num "$NAME")" ] || die "'$NAME' already exists. See: mt5 list"
+  [ "$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)" -gt 600 ] || die "Not enough free RAM for another client (600 MB needed)."
+  [ "$(df --output=avail -m /opt | tail -1)" -gt 5000 ] || die "Not enough free disk space for another client (5 GB needed)."
+  template; N=1; while awk '{print $1}' $R/_clients 2>/dev/null | grep -qx $N; do N=$((N+1)); done; [ $N -lt 250 ] || die "This server is full."
+  U=mt5c$N; D=$R/$NAME; echo "Creating '$NAME'..."; id $U >/dev/null 2>&1 || useradd -r -M -d /opt/mt5 -s /usr/sbin/nologin $U
+  rm -rf "$D"; mkdir -p $D/state $D/.config/openbox $D/app; cp -al $R/_template $D/wine; rm -f $D/wine/.done
+  # big program files are shared read-only between clients; everything else is the client's own copy
+  find $D/wine -type d -exec chown $U: {} +; find $D/wine -type f ! -path '*/windows/*' ! -iname '*.exe' ! -iname '*.dll' -print0 | while IFS= read -r -d '' f; do cp -p "$f" "$f.n"; mv -f "$f.n" "$f"; chown $U: "$f"; done
+  find $D/wine -type l -exec chown -h $U: {} +; cp $R/_app/rc.xml $D/.config/openbox/; chown -R $U: $D/state $D/.config; chown $U: $D; chmod 700 $D $D/state
+  setpw "$NAME" $N; printf 'N=%s\n' $N > $R/_env/$NAME; echo "$N $NAME" >> $R/_clients
+  mkdir -p /etc/systemd/system/mt5c@$NAME.service.d; RC=$(readlink -f /etc/resolv.conf)
+  cat > /etc/systemd/system/mt5c@$NAME.service.d/own.conf <<C
+[Unit]
+Requires=mt5c-net@$N.service
+After=mt5c-net@$N.service
+[Service]
+User=$U
+NetworkNamespacePath=/run/netns/mt5c$N
+BindReadOnlyPaths=$R/_app/resolv.conf:$RC
+C
+  sed "s/@HOST@/$NAME.$(base)/; s/@IP@/10.77.$N.2/g" $R/_app/client.caddy > $R/_web/$NAME.caddy
+  systemctl daemon-reload; systemctl enable -q mt5c-net@$N mt5c@$NAME; systemctl restart mt5c-net@$N; systemctl restart mt5c@$NAME; web
+  for i in $(seq 40); do curl -fsS ${CURLK:-} -o /dev/null --max-time 6 "https://$NAME.$(base)/" 2>/dev/null && OK=1 && break; sleep 3; done
+  echo; [ -n "${OK:-}" ] && echo "READY. Send this to the client:" || echo "Created, but the link does not open yet. Wait 2 minutes and try it."
+  echo "  Link:     https://$NAME.$(base)"; echo "  Password: $PW"; echo "MT5 needs about 1 minute for its first start.";;
+list)
+  printf '%-16s %-9s %-9s %-8s %s\n' CLIENT STATUS RAM DISK LINK
+  [ -s $R/_clients ] || { echo "No clients yet. Add one with: mt5 add ali"; exit 0; }
+  while read -r N NAME; do M=$(systemctl show -p MemoryCurrent --value mt5c@$NAME); [[ "$M" =~ ^[0-9]+$ ]] && M=$((M/1048576))MB || M=-; S=$(systemctl is-active mt5c@$NAME || true); [ "$S" = active ] && S=running || S=stopped
+    printf '%-16s %-9s %-9s %-8s %s\n' "$NAME" "$S" "$M" "$(du -sh --exclude=windows $R/$NAME 2>/dev/null | cut -f1)" "https://$NAME.$(base)"; done < $R/_clients
+  echo; free -m | awk '/Mem/{print "Server RAM: "$2-$7" of "$2" MB used"}'; df -h /opt | awk 'NR==2{print "Server disk: "$3" of "$2" used"}';;
+password) need "$NAME"; setpw "$NAME" $N; systemctl restart mt5c@$NAME; echo "New password for '$NAME': $PW";;
+stop) need "$NAME"; systemctl disable -q --now mt5c@$NAME; echo "'$NAME' is stopped. The bot is off; open trades stay open at the broker.";;
+start) need "$NAME"; systemctl enable -q --now mt5c@$NAME; echo "'$NAME' is running.";;
+restart) need "$NAME"; systemctl restart mt5c@$NAME; echo "'$NAME' was restarted.";;
+remove) need "$NAME"; echo "This deletes the MT5, bots and settings of '$NAME' for good. Open trades stay open at the broker."; read -rp "Type the name to confirm: " A; [ "$A" = "$NAME" ] || die "Nothing was deleted."
+  systemctl disable -q --now mt5c@$NAME mt5c-net@$N || true; ip netns del mt5c$N 2>/dev/null || true; ip link del vmt5c$N 2>/dev/null || true
+  rm -rf "${R:?}/$NAME" $R/_web/$NAME.caddy $R/_env/$NAME /etc/systemd/system/mt5c@$NAME.service.d; sed -i "/^$N $NAME\$/d" $R/_clients; userdel mt5c$N 2>/dev/null || true; systemctl daemon-reload; web; echo "'$NAME' was deleted.";;
+*) cat <<H
+mt5 add ali        make a new client (own MT5, link and password)
+mt5 list           all clients with RAM and disk
+mt5 stop ali       switch a client off      (mt5 start ali: on again)
+mt5 restart ali    restart a client's MT5
+mt5 password ali   give a client a new password
+mt5 remove ali     delete a client
+H
+;; esac

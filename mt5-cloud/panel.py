@@ -62,4 +62,4 @@ class H(http.server.BaseHTTPRequestHandler):
                     if not good_: return s.out(400,{'msg':'The code did not compile:\n'+(err or 'no details from the compiler')})
             return s.out(200,{'msg':name+' is ready.','kind':ext})
         s.out(404,{'msg':'Not found.'})
-http.server.ThreadingHTTPServer(('127.0.0.1',8090),H).serve_forever()
+http.server.ThreadingHTTPServer((os.environ.get('PANEL_ADDR','127.0.0.1'),8090),H).serve_forever()

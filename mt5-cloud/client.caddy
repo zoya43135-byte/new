@@ -1,0 +1,18 @@
+@HOST@ {
+	handle /ws {
+		forward_auth @IP@:8090 {
+			uri /auth
+		}
+		reverse_proxy @IP@:6087
+	}
+	handle_path /screen/* {
+		forward_auth @IP@:8090 {
+			uri /auth
+		}
+		root * /usr/share/novnc
+		file_server
+	}
+	handle {
+		reverse_proxy @IP@:8090
+	}
+}
