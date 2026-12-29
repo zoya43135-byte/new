@@ -4,23 +4,43 @@ permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 12
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - run: |
-          pip install -q --break-system-packages websockify websocket-client
-          cat > srv.py <<'P'
-          import socket,time
-          s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(('127.0.0.1',5901)); s.listen()
-          while True:
-              c,_=s.accept(); c.sendall(b'RFB 003.008\n'); time.sleep(3); c.close()
+          sudo apt-get update -qq; sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify >/dev/null
+          pip install -q --break-system-packages selenium
+          printf 'testpass\n' | tigervncpasswd -f > vp; chmod 600 vp
+          nohup Xtigervnc :1 -geometry 1280x720 -localhost yes -rfbport 5901 -SecurityTypes VncAuth -PasswordFile vp >/dev/null 2>&1 &
+          nohup websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >/dev/null 2>&1 &
+          curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
+          O="-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=20"
+          nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6080 >1.log 2>&1 &
+          nohup ssh $O -R 80:127.0.0.1:6080 nokey@localhost.run < <(sleep infinity) >2.log 2>&1 &
+          nohup ssh -p 443 $O -R0:127.0.0.1:6080 a.pinggy.io < <(sleep infinity) >3.log 2>&1 &
+          nohup ssh $O -R 80:127.0.0.1:6080 serveo.net < <(sleep infinity) >4.log 2>&1 &
+          sleep 20
+          cat > c.py <<'P'
+          import re,time
+          from selenium import webdriver
+          pats={'cloudflare':('1.log',r'https://[a-z0-9-]+\.trycloudflare\.com'),'lhr':('2.log',r'https://[a-z0-9.-]+\.lhr\.life'),'pinggy':('3.log',r'https://[a-z0-9.-]+\.pinggy[a-z-]*\.(?:link|net)'),'serveo':('4.log',r'https://[a-z0-9.-]+\.serveo[a-z]*\.(?:net|com)')}
+          def go(name,u):
+              o=webdriver.ChromeOptions(); [o.add_argument(a) for a in('--headless=new','--no-sandbox','--window-size=1000,700')]
+              o.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36')
+              o.set_capability('goog:loggingPrefs',{'browser':'ALL'}); d=webdriver.Chrome(options=o); d.set_page_load_timeout(40); r='?'
+              try:
+                  t=time.time(); d.get(u+'/vnc.html#autoconnect=true&resize=scale&password=testpass'); time.sleep(8)
+                  r=f"{time.time()-t:.0f}s title={d.title!r} class={d.execute_script('return document.documentElement.className')!r} status={d.execute_script('var e=document.getElementById(\"noVNC_status\");return e&&e.textContent')!r}"
+                  r+=' log='+str([l['message'][-160:].replace(u[8:],'HOST') for l in d.get_log('browser') if l['level']=='SEVERE'][:2])
+              except Exception as e: r='ERR '+str(e)[:160].replace(u[8:],'HOST')
+              d.quit(); print(name,r,flush=True)
+          go('local','http://127.0.0.1:6080')
+          for k in range(3):
+              print('round',k,flush=True)
+              for n,(f,p) in pats.items():
+                  m=[x for x in re.findall(p,open(f,errors='replace').read()) if 'admin' not in x and 'dashboard' not in x]
+                  go(n,m[-1]) if m else print(n,'no url',flush=True)
+              if k<2: time.sleep(60)
           P
-          nohup python3 srv.py >/dev/null 2>&1 &
-          nohup python3 -m websockify 127.0.0.1:6080 127.0.0.1:5901 >/dev/null 2>&1 &
-          nohup ssh -o StrictHostKeyChecking=accept-new -R 80:127.0.0.1:6080 nokey@localhost.run </dev/null >t.log 2>&1 &
-          sleep 15; H=$(grep -oE '[a-z0-9.-]+\.lhr\.life' t.log | tail -1)
-          for u in ws://127.0.0.1:6080 wss://$H; do for o in none https://$H; do timeout 25 python3 -c "
-          import websocket,sys
-          a={} if sys.argv[2]=='none' else {'origin':sys.argv[2]}
-          w=websocket.create_connection(sys.argv[1]+'/websockify',timeout=20,subprotocols=['binary'],**a); print(sys.argv[1][:6],'OK',w.recv())" $u $o 2>&1 | tail -1; done; done > out.txt || true
+          timeout 560 python3 c.py > out.txt 2>&1 || true
           gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/tunnel.txt" -f branch=mt5-out -f message=tunnel -f content="$(base64 -w0 out.txt)" --silent
