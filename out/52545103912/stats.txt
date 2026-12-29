@@ -1,0 +1,26 @@
+               total        used        free      shared  buff/cache   available
+Mem:           15982        1472        7180          52        7728       14509
+Swap:           3071           0        3071
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   65G   80G  45% /
+2.2G	/home/runner/.mt5
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+runner     11078 14.3  1.7 14654600 288816 ?     Sl   14:52   0:04 C:\Program Files\MetaTrader 5\terminal64.exe /portable
+runner     11121  101  1.3 13157212 213880 ?     Ssl  14:52   0:29 C:\Program Files\MetaTrader 5\metaeditor64.exe /portable /compile:C:\Program Files\
+runner      2129  1.3  0.9 274420296 151704 ?    Sl   14:48   0:03 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Worker spawnclient 142 145
+root        2045  1.0  0.7 1440016 116672 ?      Sl   14:47   0:03 /tmp/provjobd4024015291
+runner     11080  0.5  0.6 14006288 105156 ?     Ssl  14:52   0:00 C:\windows\system32\explorer.exe /desktop
+runner      2110  0.6  0.6 274346320 100624 ?    Sl   14:48   0:01 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Listener run
+root        1329  0.0  0.4 2045424 68696 ?       Ssl  14:47   0:00 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+root        8956  0.0  0.3 295392 51292 ?        Ss   14:50   0:00 php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)
+root        8945  0.0  0.2 239980 43712 ?        SLsl 14:50   0:00 /sbin/multipathd -d -s
+root        8889  0.0  0.2 1962068 42444 ?       Ssl  14:50   0:00 /usr/bin/containerd
+runner     10646  0.1  0.2  62304 39164 ?        S    14:50   0:00 /usr/bin/python3 /usr/bin/websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.
+==> /tmp/setup.log <==
+
+==> /tmp/vnc.log <==
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+[mi] mieq: warning: overriding existing handler (nil) with 0x55fb1138a580 for event 2
+[mi] mieq: warning: overriding existing handler (nil) with 0x55fb1138a580 for event 3
