@@ -1,0 +1,22 @@
+name: tunnel-check
+on: { push: { branches: [mt5-tunnel-check] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - run: |
+          mkdir w; echo hello > w/index.html; (cd w; nohup python3 -m http.server 6080 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
+          for proto in quic http2; do
+            echo "=== $proto"
+            nohup ./cf tunnel --no-autoupdate --protocol $proto --url http://127.0.0.1:6080 >cf.log 2>&1 & P=$!
+            sleep 25; cat cf.log
+            U=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cf.log | head -1); H=${U#https://}
+            for t in 1 2 3; do echo "local: $(dig +short $H | tr '\n' ' ')"; echo "1111: $(dig +short @1.1.1.1 $H | tr '\n' ' ')"; curl -sS -m 10 -w ' HTTP %{http_code}\n' $U/ || true; sleep 8; done
+            IP=$(dig +short @1.1.1.1 $H | head -1); [ -n "$IP" ] && curl -sS -m 10 --resolve $H:443:$IP -w ' resolved HTTP %{http_code}\n' $U/ || true
+            kill $P
+          done > out.txt 2>&1 || true
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/tunnel.txt" -f branch=mt5-out -f message=tunnel -f content="$(base64 -w0 out.txt)" --silent
