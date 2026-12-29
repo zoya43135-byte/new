@@ -1,0 +1,113 @@
+install rc=0 282s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+  Link:     https://localhost
+  Password: (hidden)
+  (Save this password. Running the installer again makes a new one.)
+wrong password -> Wrong password.
+signed in -> True
+upload Beat Test.mq5 -> Beat_Test.mq5 uploaded.
+upload Bad.mq5 -> The code did not compile: | Bad.mq5(1,21) : error 256: undeclared identifier 'nope'
+upload Big.ex5 -> Big.ex5 uploaded.
+upload five.set -> five.set uploaded.
+start MetaQuotes-Demo -> Starting MT5...
+  15 s account= Connecting... bot= Loaded, waiting for the account
+  30 s account= Connecting... bot= Loaded, waiting for the account
+  45 s account= Connecting... bot= Loaded, waiting for the account
+  60 s account= Connecting... bot= Loaded, waiting for the account
+  75 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+journal:
+20:16:51.152 Terminal Windows 11 build 22000 on Wine 12.0-rc3 Linux 7.0.0-1020-azure, 4 x AMD EPYC 9V45 96-Core, AVX2, 14 / 15 Gb memory, 78 / 144 Gb disk, GMT+0
+20:16:51.152 Terminal C:\Program Files\MetaTrader 5
+20:16:51.152 Terminal launched with C:\start.ini
+20:16:51.171 MCP started on 127.0.0.1:22346
+20:16:54.642 MQL5 1 inputs read from expert 'Beat_Test' set file "C:\Program Files\MetaTrader 5\MQL5\Presets\five.set"
+20:16:54.658 Experts expert Beat_Test (EURUSD,H1) loaded successfully
+20:17:04.093 Network '12345': no connection to MetaQuotes-Demo
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+20:17:24.082 Tester MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+20:17:34.376 Network '12345': authorization on MetaQuotes-Demo failed (Invalid account)
+botlog:
+20:16:59.789 Beat_Test (EURUSD,H1) BEAT init 5
+20:17:04.789 Beat_Test (EURUSD,H1) BEAT alive
+20:17:09.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:14.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:19.808 Beat_Test (EURUSD,H1) BEAT alive
+20:17:24.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:29.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:34.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:39.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:44.786 Beat_Test (EURUSD,H1) BEAT alive
+20:17:49.802 Beat_Test (EURUSD,H1) BEAT alive
+20:17:54.786 Beat_Test (EURUSD,H1) BEAT alive
+1
+-rw-------+ 1 mt5 mt5 265 Dec 29 20:16 /opt/mt5/wine/drive_c/start.ini
+start Exness-MT5Trial7 -> Starting MT5...
+  15 s account= Finding your broker (about 1 minute)... bot= Loaded, waiting for the account
+  30 s account= Finding your broker (about 1 minute)... bot= Loaded, waiting for the account
+  45 s account= Login failed. Check number, password and server bot= Waiting for MT5...
+  60 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  75 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  90 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  105 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  120 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  135 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  150 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+  165 s account= Login failed. Check number, password and server bot= Loaded, waiting for the account
+journal:
+20:18:56.572 Experts expert Beat_Test (XAUUSDm,H1) removed
+20:18:56.706 Terminal exit with code 0
+20:18:56.779 Network '12345': authorization on Exness-MT5Trial7 failed (Invalid account)
+20:18:57.092 Terminal stopped with 0
+20:18:57.098 Terminal shutdown with 0
+20:18:58.311 Startup successfully initialized from start config "C:\start.ini"
+20:18:58.455 Terminal MetaTrader 5 x64 build 6416 started for MetaQuotes Ltd.
+20:18:58.457 Terminal Windows 11 build 22000 on Wine 12.0-rc3 Linux 7.0.0-1020-azure, 4 x AMD EPYC 9V45 96-Core, AVX2, 14 / 15 Gb memory, 78 / 144 Gb disk, GMT+0
+20:18:58.457 Terminal C:\Program Files\MetaTrader 5
+20:18:58.457 Terminal launched with C:\start.ini
+20:18:58.482 MCP started on 127.0.0.1:22346
+20:19:00.956 Charts chart XAUUSDm,H1: history is not available
+20:19:01.403 Experts expert Beat_Test (XAUUSDm,H1) loaded successfully
+20:19:14.412 Network '12345': no connection to Exness-MT5Trial7
+20:19:15.067 Network '12345': authorization on Exness-MT5Trial7 failed (Invalid account)
+botlog:
+20:18:29.019 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (0 ms)
+20:18:44.051 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (15030 ms)
+20:19:11.433 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (0 ms)
+20:19:26.465 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (15032 ms)
+20:19:41.484 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (30049 ms)
+20:19:56.504 Beat_Test initialization is waiting for symbol info (symbol is not in the Market Watch) (45071 ms)
+-- after first Exness start
+CL	0	20:19:01.403	Experts	expert Beat_Test (XAUUSDm,H1) loaded successfully
+EP	2	20:19:14.412	Network	'12345': no connection to Exness-MT5Trial7
+HE	2	20:19:15.067	Network	'12345': authorization on Exness-MT5Trial7 failed (Invalid account)
+-- after Restart, same symbol
+KS	0	20:21:11.045	Experts	expert Beat_Test (XAUUSDm,H1) loaded successfully
+-- after a crash
+EI	0	20:22:24.613	Experts	expert Beat_Test (XAUUSDm,H1) loaded successfully
+password lines left after 100s: 0
+full screen -> noVNC_connected
+stop -> Bot stopped. Trades that are already open stay open; close them in your MT5 app. Off Stopped
+terminal processes: 0
+no sign-in /api/status 401
+no sign-in /auth 401
+no sign-in /screen/vnc.html 401
+no sign-in /ws 401
+no sign-in /api/shot 401
+active active active active active active
+Dec 29 20:16:10 runnervmdxvd2 systemd[1]: Started mt5-panel.service - MT5 Cloud panel.
+Dec 29 20:16:10 runnervmdxvd2 systemd[1]: Started mt5-terminal.service - MT5 Cloud terminal.
+Dec 29 20:21:54 runnervmdxvd2 bash[18871]: /opt/mt5/app/terminal.sh: line 6: 18872 Killed                  wine terminal64.exe /portable '/config:C:\start.ini' > /dev/null 2>&1
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1059        5309          47       10008       14924
+3.1G	/opt/mt5
