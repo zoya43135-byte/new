@@ -1,0 +1,103 @@
+install rc=0 312s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+  Link:     https://localhost
+  Password: (hidden)
+  (Save this password. Running the installer again makes a new one.)
+wrong password -> Wrong password.
+signed in -> True
+upload Beat Test.mq5 -> Beat_Test.mq5 uploaded.
+upload Bad.mq5 -> The code did not compile: | Bad.mq5(1,21) : error 256: undeclared identifier 'nope'
+upload Big.ex5 -> Big.ex5 uploaded.
+upload five.set -> five.set uploaded.
+start MetaQuotes-Demo -> Starting MT5...
+  15 s account= Connecting... bot= Running
+  30 s account= Connecting... bot= Running
+  45 s account= Connecting... bot= Running
+  60 s account= Connecting... bot= Running
+  75 s account= Login failed. Check number, password and server bot= Running
+journal:
+19:58:32.916 MQL5 1 inputs read from expert 'Beat_Test' set file "C:\Program Files\MetaTrader 5\MQL5\Presets\five.set"
+19:58:32.941 Experts expert Beat_Test (EURUSD,H1) loaded successfully
+19:58:41.768 Network '12345': no connection to MetaQuotes-Demo
+19:58:54.678 Compiler full recompilation has been finished:  39 file(s) compiled
+19:59:01.751 Tester MQL5 Cloud Server "MQL5 Cloud Asia 2: 10 gbit" found
+19:59:01.751 Tester MQL5 Cloud Server "MQL5 Cloud USA 1: 10 gbit" found
+19:59:01.751 Tester MQL5 Cloud Server "MQL5 Cloud Europe 2: 10 gbit" found
+19:59:01.751 Tester MQL5 Cloud Server "MQL5 Cloud USA 2: 10 gbit" found
+19:59:01.752 Tester MQL5 Cloud Server "MQL5 Cloud Asia 1: 1 gbit" found
+19:59:01.752 Tester MQL5 Cloud Server "MQL5 Cloud Europe 3: 10 gbit" found
+19:59:01.752 Tester MQL5 Cloud Server "MQL5 Cloud Europe 1: 10 gbit" found
+19:59:11.910 Network '12345': authorization on MetaQuotes-Demo failed (Invalid account)
+19:59:29.777 LiveUpdate new version build 6410 (IDE: 6410, Tester: 6410) is available
+19:59:30.991 LiveUpdate 'mt5onnx64' downloaded and updated (43682 kb)
+19:59:30.993 LiveUpdate downloaded successfully
+botlog:
+19:58:38.221 Beat_Test (EURUSD,H1) BEAT init 5
+19:58:43.221 Beat_Test (EURUSD,H1) BEAT alive
+19:58:48.221 Beat_Test (EURUSD,H1) BEAT alive
+19:58:53.222 Beat_Test (EURUSD,H1) BEAT alive
+19:58:58.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:03.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:08.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:13.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:18.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:23.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:28.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:33.221 Beat_Test (EURUSD,H1) BEAT alive
+1
+-rw-------+ 1 mt5 mt5 265 Dec 29 19:58 /opt/mt5/wine/drive_c/start.ini
+start Exness-MT5Trial7 -> Starting MT5...
+  15 s account= Connecting... bot= Running
+  30 s account= Connecting... bot= Running
+  45 s account= Connecting... bot= Running
+  60 s account= Connecting... bot= Running
+journal:
+19:59:48.989 Experts expert Beat_Test (EURUSD,H1) removed
+19:59:49.239 Terminal exit with code 0
+19:59:49.512 Terminal stopped with 0
+19:59:49.520 Terminal shutdown with 0
+19:59:52.300 Startup successfully initialized from start config "C:\start.ini"
+19:59:52.516 Terminal MetaTrader 5 x64 build 6416 started for MetaQuotes Ltd.
+19:59:52.516 Terminal Windows 11 build 22000 on Wine 12.0-rc3 Linux 6.8.0-1077-azure, 4 x INTEL XEON PLATINUM 8573C, AVX2, 14 / 15 Gb memory, 78 / 145 Gb disk, GMT+0
+19:59:52.516 Terminal C:\Program Files\MetaTrader 5
+19:59:52.516 Terminal launched with C:\start.ini
+19:59:52.538 MCP started on 127.0.0.1:22346
+19:59:55.727 Charts chart XAUUSDm,H1: history is not available
+19:59:56.476 Experts expert Beat_Test (XAUUSDm,H1) loaded successfully
+botlog:
+19:58:38.221 Beat_Test (EURUSD,H1) BEAT init 5
+19:58:43.221 Beat_Test (EURUSD,H1) BEAT alive
+19:58:48.221 Beat_Test (EURUSD,H1) BEAT alive
+19:58:53.222 Beat_Test (EURUSD,H1) BEAT alive
+19:58:58.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:03.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:08.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:13.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:18.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:23.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:28.222 Beat_Test (EURUSD,H1) BEAT alive
+19:59:33.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:38.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:43.221 Beat_Test (EURUSD,H1) BEAT alive
+19:59:48.221 Beat_Test (EURUSD,H1) BEAT alive
+password lines left after 100s: 0
+full screen -> noVNC_connected
+stop -> Bot stopped. Trades that are already open stay open; close them in your MT5 app. Off Stopped
+terminal processes: 0
+no sign-in /api/status 401
+no sign-in /auth 401
+no sign-in /screen/vnc.html 401
+no sign-in /ws 401
+no sign-in /api/shot 401
+active active active active active active
+Dec 29 19:57:44 runnervmqxpcs systemd[1]: Started MT5 Cloud panel.
+Dec 29 19:57:44 runnervmqxpcs systemd[1]: Started MT5 Cloud terminal.
+               total        used        free      shared  buff/cache   available
+Mem:           15987         650        4532          44       10805       14945
+3.3G	/opt/mt5
