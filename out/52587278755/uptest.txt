@@ -1,0 +1,7 @@
+UploadTest wrong-password -> Wrong password.
+UploadTest ok-password -> Uploaded, but the code did not compile: | No details from the compiler.
+BadTest ok-password -> Uploaded, but the code did not compile: | No details from the compiler.
+/Program Files/MetaTrader 5/MQL5/Experts/BadTest.mq5
+/Program Files/MetaTrader 5/MQL5/Experts/UploadTest.mq5
+compile MetaEditor64.exe 0 0 s log False b''
+compile MetaEditor64.exe 0 0 s log False b''
