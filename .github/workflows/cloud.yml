@@ -6,7 +6,7 @@ jobs:
   t:
     runs-on: ${{ matrix.os }}
     strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04] } }
-    timeout-minutes: 30
+    timeout-minutes: 35
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
@@ -17,8 +17,8 @@ jobs:
           PW=$(grep -oP 'Password: \K\S+' inst.txt); [ -n "$PW" ] && echo "::add-mask::$PW"
           { echo "install rc=$RC $(( $(date +%s)-T0 ))s"; sed 's/Password: .*/Password: (hidden)/' inst.txt; } > out.txt
           pip install -q selenium --break-system-packages 2>/dev/null || pip install -q selenium
-          sudo apt-get install -y -qq xdotool >/dev/null; timeout 400 bash test/explore.sh >> out.txt 2>&1
+          sudo apt-get install -y -qq xdotool >/dev/null; timeout 900 bash test/density.sh >> out.txt 2>&1
           { systemctl is-active mt5-screen mt5-wm mt5-view mt5-terminal mt5-panel mt5-caddy | xargs; sudo journalctl -u mt5-panel -u mt5-terminal --no-pager -n 15 | cut -c1-200; free -m | head -2; sudo du -sh /opt/mt5; } >> out.txt 2>&1
           put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/${{ matrix.os }}-$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
-          for f in panel mt5; do convert /tmp/$f.png -resize 1000x -quality 55 /tmp/$f.jpg && for k in 1 2 3 4 5; do put /tmp/$f.jpg $f.jpg && break; sleep $((RANDOM%7+2)); done; done
-          for k in 1 2 3 4 5; do put out.txt out.txt && break; sleep $((RANDOM%7+2)); done
+          for f in none; do convert /tmp/$f.png -resize 1000x -quality 55 /tmp/$f.jpg && { put /tmp/$f.jpg $f.jpg || { sleep 5; put /tmp/$f.jpg $f.jpg; }; }; done
+          put out.txt out.txt || { sleep 6; put out.txt out.txt; }
