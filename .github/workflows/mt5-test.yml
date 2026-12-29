@@ -18,8 +18,25 @@ jobs:
         with: { persist-credentials: false }
       - name: Install and start MT5
         run: bash mt5/start.sh
-      - name: Serve over two tunnels for 90 minutes
+      - name: Open two public links and check them in Chrome
         run: |
-          pip install -q --break-system-packages websocket-client
-          (bash mt5/tunnel.sh a &) ; (bash mt5/tunnel.sh b &)
-          sleep 5400
+          pip install -q --break-system-packages selenium
+          sudo systemctl stop nginx || true
+          nohup nginx -c $PWD/mt5/nginx.conf -g 'daemon off;' >/tmp/ng.log 2>&1 &
+          curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
+          nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6090 >/tmp/cf.log 2>&1 &
+          nohup ssh -p 443 -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=20 -R0:127.0.0.1:6090 a.pinggy.io < <(sleep infinity) >/tmp/pg.log 2>&1 &
+          put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
+          sleep 90; CF=; PG=
+          for t in $(seq 8); do
+            C=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1 || true)
+            Q=$(grep -aoE 'https://[a-z0-9.-]+\.pinggy[a-z-]*\.(link|net)' /tmp/pg.log | tail -1 || true)
+            [ -z "$PG" ] && [ -n "$Q" ] && python3 mt5/check.py "$Q" $RUNNER_TEMP/pw /tmp/pg.png && PG=$Q
+            [ -z "$CF" ] && [ -n "$C" ] && python3 mt5/check.py "$C" $RUNNER_TEMP/pw /tmp/cf.png && CF=$C
+            [ -n "$CF" ] && break; sleep 20
+          done
+          [ -s /tmp/cf.png ] && put /tmp/cf.png cf.png; [ -s /tmp/pg.png ] && put /tmp/pg.png pg.png
+          printf '%s %s %s' "${CF:--}" "${PG:--}" "$(cat $RUNNER_TEMP/pw)" | openssl pkeyutl -encrypt -pubin -inkey mt5/pub.pem -pkeyopt rsa_padding_mode:oaep -out /tmp/link.enc
+          put /tmp/link.enc link.enc
+      - name: Keep running for 90 minutes
+        run: sleep 5400
