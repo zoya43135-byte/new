@@ -15,11 +15,13 @@ jobs:
   c:
     needs: l
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     strategy: { fail-fast: false, max-parallel: 2, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}' } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with: { path: sm, key: 's-${{ needs.l.outputs.r }}-${{ needs.l.outputs.a }}', enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: 'z-${{ needs.l.outputs.a }}', path: z, run-id: '${{ needs.l.outputs.r }}', github-token: '${{ github.token }}' }
       - name: check
         run: openssl enc -d -aes-256-ctr -pbkdf2 -pass file:sm/s -in "in/look-${{ matrix.o }}.bin" > look.sh && bash look.sh > /dev/null 2>&1
