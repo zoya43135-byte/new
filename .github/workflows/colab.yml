@@ -1,0 +1,35 @@
+name: colab
+on:
+  push:
+    branches: [win-build]
+    paths: [colab/job.json]
+permissions: { contents: read }
+concurrency: { group: colab, cancel-in-progress: false }
+jobs:
+  c:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: login
+        env: { T: '${{ secrets.COLAB_TOKEN }}' }
+        run: |
+          [ -n "$T" ] || { echo "COLAB_TOKEN secret is missing"; exit 1; }
+          umask 077; mkdir -p ~/.config/colab-cli; printf '%s' "$T" > ~/.config/colab-cli/token.json; python -c "import json,os;json.load(open(os.path.expanduser('~/.config/colab-cli/token.json')))"
+          pip install -q google-colab-cli==0.8.1
+      - name: run
+        run: |
+          exec < /dev/null; G=$(jq -r '.gpu // "T4"' colab/job.json); S=$(jq -r .script colab/job.json); T=$(jq -r '.timeout // 900' colab/job.json)
+          for k in 1 2 3; do colab new -s w $([ "$G" = none ] || echo --gpu "$G") 2>&1 | grep -v -i keyring && sleep 15 && echo 'print("up")' > up.py && colab exec -s w -f up.py --timeout 60 2>&1 | grep -q '^up' && ok=1 && break; colab stop -s w 2>/dev/null; sleep 20; done
+          [ -n "$ok" ] || { echo "No Colab computer available"; exit 1; }
+          for f in colab/in/*; do [ -f "$f" ] && colab upload -s w "$f" "/content/$(basename "$f")" 2>&1 | grep -v -i keyring; done
+          set -o pipefail; colab exec -s w -f "$S" --timeout "$T" 2>&1 | grep -v -i keyring
+          mkdir -p out; colab download -s w /content/out.zip out/out.zip 2>/dev/null || true
+      - if: always()
+        name: delete computer
+        run: colab stop -s w < /dev/null 2>&1 | grep -v -i keyring; colab sessions < /dev/null 2>&1 | tail -1; rm -f ~/.config/colab-cli/token.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: out, retention-days: 3, if-no-files-found: ignore }
