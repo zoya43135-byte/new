@@ -27,16 +27,16 @@ jobs:
           nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6090 >/tmp/cf.log 2>&1 &
           nohup ssh -p 443 -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=20 -R0:127.0.0.1:6090 a.pinggy.io < <(sleep infinity) >/tmp/pg.log 2>&1 &
           put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
-          sleep 90; CF=; PG=
-          for t in $(seq 8); do
-            C=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1 || true)
+          pub() { printf '%s %s' "$2" "$(cat $RUNNER_TEMP/pw)" | openssl pkeyutl -encrypt -pubin -inkey mt5/pub.pem -pkeyopt rsa_padding_mode:oaep -out /tmp/$1.enc; convert /tmp/$1.png -resize 900x -quality 45 /tmp/$1.jpg; put /tmp/$1.jpg $1.jpg || true; put /tmp/$1.enc $1.enc; }
+          sleep 15
+          for t in 1 2 3 4; do
             Q=$(grep -aoE 'https://[a-z0-9.-]+\.pinggy[a-z-]*\.(link|net)' /tmp/pg.log | tail -1 || true)
-            [ -z "$PG" ] && [ -n "$Q" ] && python3 mt5/check.py "$Q" $RUNNER_TEMP/pw /tmp/pg.png && PG=$Q
-            [ -z "$CF" ] && [ -n "$C" ] && python3 mt5/check.py "$C" $RUNNER_TEMP/pw /tmp/cf.png && CF=$C
-            [ -n "$CF" ] && break; sleep 20
+            [ -n "$Q" ] && python3 mt5/check.py "$Q" $RUNNER_TEMP/pw /tmp/pg.png && { pub pg "$Q"; break; }; sleep 10
           done
-          [ -s /tmp/cf.png ] && put /tmp/cf.png cf.png; [ -s /tmp/pg.png ] && put /tmp/pg.png pg.png
-          printf '%s %s %s' "${CF:--}" "${PG:--}" "$(cat $RUNNER_TEMP/pw)" | openssl pkeyutl -encrypt -pubin -inkey mt5/pub.pem -pkeyopt rsa_padding_mode:oaep -out /tmp/link.enc
-          put /tmp/link.enc link.enc
+          for t in $(seq 14); do
+            C=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1 || true); H=${C#https://}
+            [ -n "$C" ] && [ -n "$(dig +short @1.1.1.1 $H)" ] && { sudo resolvectl flush-caches || true; python3 mt5/check.py "$C" $RUNNER_TEMP/pw /tmp/cf.png && { pub cf "$C"; break; }; }; sleep 20
+          done
+          put /tmp/ng.log done.txt || true
       - name: Keep running for 90 minutes
         run: sleep 5400
