@@ -22,8 +22,9 @@ import re
 m=re.search(r'Position: (\d+),(\d+)',g); w=re.search(r'Geometry: (\d+)x',g)
 if m and w and int(w[1])<800:
     c=d.find_element('css selector','#scr canvas'); r=d.execute_script('var r=arguments[0].getBoundingClientRect();return [r.width,r.height,r.width/arguments[0].width]',c)
-    AC(d).move_to_element_with_offset(c,int((int(m[1])+280)*r[2]-r[0]/2),int((int(m[2])+90)*r[2]-r[1]/2)).click().perform(); time.sleep(1)
+    X=f'sudo -u mt5 env DISPLAY=:7 xdotool mousemove --window {act} 280 90 '; sh(X+'click 1'); time.sleep(1)
     I('pa').click(); I('pt').send_keys('Exness'); I('po').click(); time.sleep(3); shot('a2')
+    sh(X+'click 3'); time.sleep(1); sh('sudo -u mt5 env DISPLAY=:7 xdotool key Escape'); d.execute_script("document.querySelector('#scr canvas').focus()"); AC(d).send_keys(' Ltd').perform(); time.sleep(2); shot('a4x')
     AC(d).send_keys('\ue007').perform(); time.sleep(14); shot('a3'); AC(d).send_keys('\ue00c').perform(); time.sleep(3)
 for f in('Gold Test Bot.mq5','Bad.mq5','My Robo.ex5'):
     I('file').send_keys('/tmp/'+f); wait(lambda:T('say') and not T('say').startswith('Uploading'),100); say('upload',f,'->',T('say')); I('say').click(); time.sleep(1)

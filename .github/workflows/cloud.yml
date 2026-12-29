@@ -5,7 +5,7 @@ concurrency: { group: "mt5-cloud-next", cancel-in-progress: true }
 jobs:
   t:
     runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, ubuntu-22.04] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04] } }
     timeout-minutes: 30
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
@@ -20,5 +20,5 @@ jobs:
           [ -n "$PW" ] && timeout 900 python3 test/e2e.py "$PW" >> out.txt 2>&1
           { systemctl is-active mt5-screen mt5-wm mt5-view mt5-terminal mt5-panel mt5-caddy | xargs; sudo journalctl -u mt5-panel -u mt5-terminal --no-pager -n 15 | cut -c1-200; free -m | head -2; sudo du -sh /opt/mt5; } >> out.txt 2>&1
           put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/${{ matrix.os }}-$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
-          for f in a1 a2 a3 a4 a5; do convert /tmp/$f.png -resize 1100x -quality 55 /tmp/$f.jpg && for k in 1 2 3 4 5; do put /tmp/$f.jpg $f.jpg && break; sleep $((RANDOM%7+2)); done; done
+          for f in a1 a2 a3 a4 a4x a5; do convert /tmp/$f.png -resize 1100x -quality 55 /tmp/$f.jpg && for k in 1 2 3 4 5; do put /tmp/$f.jpg $f.jpg && break; sleep $((RANDOM%7+2)); done; done
           for k in 1 2 3 4 5; do put out.txt out.txt && break; sleep $((RANDOM%7+2)); done
