@@ -53,7 +53,7 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}', t: [custom, default] } }
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { o: '${{ fromJSON(needs.l.outputs.m) }}', t: [custom, default] } }
     steps:
       - uses: actions/cache/restore@v4
         with: { path: sm, key: 's-${{ github.run_id }}-${{ matrix.o }}', enableCrossOsArchive: true, fail-on-cache-miss: true }
