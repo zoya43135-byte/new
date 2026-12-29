@@ -21,8 +21,8 @@ ids=sh("sudo -u mt5 env DISPLAY=:7 xdotool search --onlyvisible --name '.*'").sp
 import re
 m=re.search(r'Position: (\d+),(\d+)',g); w=re.search(r'Geometry: (\d+)x',g)
 if m and w and int(w[1])<800:
-    c=d.find_element('css selector','#scr canvas'); r=d.execute_script('var r=arguments[0].getBoundingClientRect();return [r.left,r.top,r.width/arguments[0].width]',c)
-    AC(d).move_by_offset(int(r[0]+(int(m[1])+280)*r[2]),int(r[1]+(int(m[2])+90)*r[2])).click().perform(); time.sleep(1)
+    c=d.find_element('css selector','#scr canvas'); r=d.execute_script('var r=arguments[0].getBoundingClientRect();return [r.width,r.height,r.width/arguments[0].width]',c)
+    AC(d).move_to_element_with_offset(c,int((int(m[1])+280)*r[2]-r[0]/2),int((int(m[2])+90)*r[2]-r[1]/2)).click().perform(); time.sleep(1)
     I('pa').click(); I('pt').send_keys('Exness'); I('po').click(); time.sleep(3); shot('a2')
     AC(d).send_keys('\ue007').perform(); time.sleep(14); shot('a3'); AC(d).send_keys('\ue00c').perform(); time.sleep(3)
 for f in('Gold Test Bot.mq5','Bad.mq5','My Robo.ex5'):
@@ -30,7 +30,8 @@ for f in('Gold Test Bot.mq5','Bad.mq5','My Robo.ex5'):
 nav=sh("sudo -u mt5 env DISPLAY=:7 xdotool search --name 'Navigator' | tail -1"); say('navigator window',nav)
 time.sleep(3); shot('a4')
 n=lambda:sh(r"pgrep -fc 'terminal64\.exe'"); p1=sh(r"pgrep -f 'terminal64\.exe'")
-I('re').click(); d.switch_to.alert.accept(); time.sleep(45); say('restart ->',T('say'),'| new process',p1!=sh(r"pgrep -f 'terminal64\.exe'"),n()); 
+sh('sudo systemctl restart mt5-terminal'); time.sleep(30); say('clean shutdown in log:',sh("sudo sh -c 'cat \"/opt/mt5/wine/drive_c/Program Files/MetaTrader 5/logs/\"2*.log' | iconv -f utf-16 -t utf-8 -c | grep -c 'shutdown with 0'"))
+p1=sh(r"pgrep -f 'terminal64\.exe'"); I('re').click(); d.switch_to.alert.accept(); time.sleep(45); say('restart ->',T('say'),'| new process',p1!=sh(r"pgrep -f 'terminal64\.exe'"),n()); 
 sh('sudo pkill -9 -f terminal64.exe'); time.sleep(40); say('after crash, running:',n()); sh('sudo systemctl restart mt5-view'); time.sleep(12); say('after connection drop ->',T('s')); shot('a5')
 say('errors',[l['message'][-150:] for l in d.get_log('browser') if l['level']=='SEVERE'][:4]); d.quit()
 for p in('/auth','/screen/core/rfb.js','/ws'): say('no sign-in',p,sh(f"curl -sk -o /dev/null -w '%{{http_code}}' {U+p}"))

@@ -17,7 +17,7 @@ const post=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'X-Panel':
 function out(){$('app').hidden=true;$('in').hidden=false;$('lp').focus()}
 async function open_(){let r;try{r=await fetch('/auth')}catch(_){$('s').textContent='No connection. Retrying...';return setTimeout(open_,3000)}if(!r.ok)return out();
 $('in').hidden=true;$('app').hidden=false;RFB??=(await import('/screen/core/rfb.js')).default;$('scr').replaceChildren();$('s').textContent='Connecting...';
-rfb=new RFB($('scr'),`wss://${location.host}/ws`,{shared:true});rfb.scaleViewport=true;rfb.resizeSession=!touch;rfb.background='#10171d';
+rfb=new RFB($('scr'),`wss://${location.host}/ws`,{shared:true});rfb.scaleViewport=true;rfb.resizeSession=false;rfb.background='#10171d';
 rfb.addEventListener('connect',()=>{live=true;$('s').textContent='Live'});rfb.addEventListener('disconnect',()=>{live=false;$('s').textContent='Reconnecting...';setTimeout(open_,2500)})}
 $('in').onsubmit=async e=>{e.preventDefault();try{const [ok,j]=await post('/api/login',$('lp').value);if(ok){$('lp').value='';$('lm').textContent='';open_()}else $('lm').textContent=j.msg||'Try again.'}catch(_){$('lm').textContent='No connection. Try again.'}};
 $('up').onclick=()=>$('file').click();

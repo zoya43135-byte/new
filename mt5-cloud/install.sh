@@ -29,17 +29,17 @@ fi
 rm -f /opt/mt5/state/run /opt/mt5/state/finding
 chown -R mt5:mt5 /opt/mt5/state; chmod 700 /opt/mt5/state; chmod 750 /opt/mt5; chown mt5:mt5 /opt/mt5
 unit() { printf '[Unit]\nDescription=MT5 Cloud %s\nAfter=network-online.target %s\nWants=network-online.target\n[Service]\nUser=mt5\nEnvironment=HOME=/opt/mt5 DISPLAY=:7 WINEPREFIX=/opt/mt5/wine WINEDEBUG=-all\nExecStart=%s\nRestart=always\nRestartSec=3\n%s\n[Install]\nWantedBy=multi-user.target\n' "$1" "$2" "$3" "${4:-}" > /etc/systemd/system/mt5-$1.service; }
-unit screen "" "/usr/bin/Xtigervnc :7 -geometry 1280x720 -depth 24 -localhost yes -rfbport 5907 -SecurityTypes None"
+unit screen "" "/usr/bin/Xtigervnc :7 -geometry 1440x810 -depth 24 -localhost yes -rfbport 5907 -SecurityTypes None"
 unit wm mt5-screen.service /usr/bin/openbox
 unit view mt5-screen.service "/usr/bin/websockify 127.0.0.1:6087 127.0.0.1:5907"
-unit terminal mt5-screen.service "/bin/bash /opt/mt5/app/terminal.sh" "TimeoutStopSec=60"
+unit terminal mt5-screen.service "/bin/bash /opt/mt5/app/terminal.sh" $'TimeoutStopSec=60\nKillMode=mixed'
 unit panel mt5-screen.service "/usr/bin/python3 /opt/mt5/app/panel.py"
 mkdir -p /opt/mt5/.config/openbox
 cat > /opt/mt5/.config/openbox/rc.xml <<'C'
 <?xml version="1.0"?><openbox_config xmlns="http://openbox.org/3.4/rc"><desktops><number>1</number></desktops><applications><application name="terminal64.exe" type="normal"><decor>no</decor><maximized>yes</maximized></application></applications></openbox_config>
 C
 chown -R mt5:mt5 /opt/mt5/.config
-systemctl daemon-reload; systemctl stop mt5-terminal 2>/dev/null || true; systemctl enable --now mt5-screen mt5-wm mt5-view >>$LOG 2>&1; systemctl restart mt5-wm; sleep 3
+systemctl daemon-reload; systemctl stop mt5-terminal 2>/dev/null || true; systemctl enable --now mt5-screen mt5-wm mt5-view >>$LOG 2>&1; systemctl restart mt5-screen; sleep 2; systemctl restart mt5-wm mt5-view; sleep 3
 say "3/5 Installing MetaTrader 5 (2-4 minutes)..."
 T="/opt/mt5/wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
 as() { runuser -u mt5 -- env HOME=/opt/mt5 DISPLAY=:7 WINEPREFIX=/opt/mt5/wine WINEDEBUG=-all "$@"; }
