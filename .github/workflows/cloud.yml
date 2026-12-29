@@ -1,7 +1,7 @@
 name: mt5-cloud-check
-on: { push: { branches: [mt5-cloud] } }
+on: { push: { branches: [mt5-cloud-next] } }
 permissions: { contents: write }
-concurrency: { group: mt5-cloud, cancel-in-progress: true }
+concurrency: { group: "mt5-cloud-next", cancel-in-progress: true }
 jobs:
   t:
     runs-on: ${{ matrix.os }}
