@@ -16,12 +16,12 @@ dpkg --add-architecture i386; mkdir -p /etc/apt/keyrings; $APT update >>$LOG 2>&
 curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /etc/apt/keyrings/winehq-archive.key
 curl -fsSL "https://dl.winehq.org/wine-builds/ubuntu/dists/$VERSION_CODENAME/winehq-$VERSION_CODENAME.sources" -o "/etc/apt/sources.list.d/winehq-$VERSION_CODENAME.sources"
 $APT update >>$LOG 2>&1; $APT install --install-recommends winehq-staging >>$LOG 2>&1
-$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps xdotool >>$LOG 2>&1
+$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps xdotool wmctrl x11-utils >>$LOG 2>&1
 if [ "$(free -m | awk '/Mem/{print $2}')" -lt 3500 ] && [ -z "$(swapon --noheadings)" ]; then fallocate -l 2G /swap-mt5 && chmod 600 /swap-mt5 && mkswap /swap-mt5 >>$LOG && swapon /swap-mt5 && echo '/swap-mt5 none swap sw 0 0' >> /etc/fstab; fi
 say "2/5 Setting up the panel..."
 id mt5 >/dev/null 2>&1 || useradd -r -m -d /opt/mt5 -s /usr/sbin/nologin mt5
 mkdir -p /opt/mt5/app /opt/mt5/state
-for f in panel.py panel.html terminal.sh; do case $SRC in http*) curl -fsSL "$SRC/$f" -o /opt/mt5/app/$f;; *) cp "$SRC/$f" /opt/mt5/app/$f;; esac; done
+for f in panel.py panel.html terminal.sh rc.xml; do case $SRC in http*) curl -fsSL "$SRC/$f" -o /opt/mt5/app/$f;; *) cp "$SRC/$f" /opt/mt5/app/$f;; esac; done
 if [ -s /opt/mt5/state/panel.hash ]; then PW="(same as before)"; else
 PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(14)))")
 printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > /opt/mt5/state/panel.hash
@@ -35,9 +35,7 @@ unit view mt5-screen.service "/usr/bin/websockify 127.0.0.1:6087 127.0.0.1:5907"
 unit terminal mt5-screen.service "/bin/bash /opt/mt5/app/terminal.sh" $'TimeoutStopSec=60\nKillMode=mixed'
 unit panel mt5-screen.service "/usr/bin/python3 /opt/mt5/app/panel.py"
 mkdir -p /opt/mt5/.config/openbox
-cat > /opt/mt5/.config/openbox/rc.xml <<'C'
-<?xml version="1.0"?><openbox_config xmlns="http://openbox.org/3.4/rc"><desktops><number>1</number></desktops><applications><application name="terminal64.exe" type="normal"><decor>no</decor><maximized>yes</maximized></application></applications></openbox_config>
-C
+cp /opt/mt5/app/rc.xml /opt/mt5/.config/openbox/rc.xml
 chown -R mt5:mt5 /opt/mt5/.config
 systemctl daemon-reload; systemctl stop mt5-terminal 2>/dev/null || true; systemctl enable --now mt5-screen mt5-wm mt5-view >>$LOG 2>&1; systemctl restart mt5-screen; sleep 2; systemctl restart mt5-wm mt5-view; sleep 3
 say "3/5 Installing MetaTrader 5 (2-4 minutes)..."
