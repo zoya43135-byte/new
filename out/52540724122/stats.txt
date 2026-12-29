@@ -1,0 +1,19 @@
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1071        8766          48        6540       14911
+Swap:           3071           0        3071
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   64G   81G  45% /
+1.4G	/home/runner/.mt5
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+runner      2236  0.9  0.8 274434976 140328 ?    Sl   14:24   0:04 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Worker spawnclient 142 145
+root        1846  0.4  0.7 1440272 116808 ?      Sl   14:02   0:08 /tmp/provjobd717339498
+runner      2216  0.3  0.6 274345556 106448 ?    Sl   14:24   0:01 /home/runner/actions-runner/cached/2.338.2/bin/Runner.Listener run
+root        1284  0.0  0.4 2127348 68664 ?       Ssl  14:02   0:00 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+root        9448  0.0  0.3 295392 51348 ?        Ss   14:25   0:00 php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)
+root        9453  0.0  0.2 239980 43712 ?        SLsl 14:25   0:00 /sbin/multipathd -d -s
+root        9393  0.0  0.2 2027420 42240 ?       Ssl  14:25   0:00 /usr/bin/containerd
+runner     11156  0.0  0.2  62304 38772 ?        S    14:26   0:00 /usr/bin/python3 /usr/bin/websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.
+root        1436  0.0  0.2 454060 36780 ?        Sl   14:02   0:01 /usr/bin/python3 -u bin/WALinuxAgent-2.16.0.2-py3.12.egg -run-exthandlers
+runner     11335  0.0  0.1 156564 31704 ?        S    14:26   0:00 Z:\tmp\mt5setup.exe /auto
+root         989  0.0  0.1  39492 30776 ?        Ss   14:02   0:00 /usr/bin/python3 -u /usr/sbin/waagent -daemon
+tail: option used in invalid context -- 5
