@@ -1,0 +1,100 @@
+install rc=0 286s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+  Link:     https://localhost
+  Password: (hidden)
+  (Save this password. For a new one: rm /opt/mt5/state/panel.hash and run this again.)
+
+  More clients on this server: mt5 add ali     (all commands: mt5)
+--- plant the owner's private data, then make clients
+add ali rc=0 6s
+Preparing a clean MT5 (first time only)...
+Creating 'ali'...
+
+READY. Send this to the client:
+  Link:     https://ali.localhost
+  Password: (hidden)
+MT5 needs about 1 minute for its first start.
+add bob rc=0 4s
+Creating 'bob'...
+
+READY. Send this to the client:
+  Link:     https://bob.localhost
+  Password: (hidden)
+MT5 needs about 1 minute for its first start.
+'ali' already exists. See: mt5 list
+Use a short name: small letters, digits or -, for example: mt5 add ali
+CLIENT           STATUS    RAM       DISK     LINK
+ali              running   602MB     452M     https://ali.localhost
+bob              running   598MB     452M     https://bob.localhost
+
+Server RAM: 2175 of 15988 MB used
+Server disk: 69G of 146G used
+ali/own password 200  bob/own password 200  ali with bob's password 403
+ali's session used on bob's link: 401
+{"msg": "AliBot.mq5 is ready.", "kind": ".mq5"}
+AliBot in bob's MT5: 0, in ali's: 3
+owner's private data found in clients: 0   owner's still there: 5
+--- from inside ali's own service
+sees in /opt: mt5 wine-staging
+bob's files: ls: cannot access '/proc/1/root/opt/mt5c/bob': No such file or directory
+owner's files: cat: /opt/mt5c/_clients: No such file or directory
+bob-panel: blocked
+bob-screen: blocked
+server-panel: blocked
+server-ssh: blocked
+cloud-metadata: blocked
+caddy-admin: blocked
+internet: OPEN
+processes ali can see from bob: 995 (ali is 995, bob is 994)
+write to a shared program file: bash: line 1: /opt/mt5/wine/drive_c/windows/explorer.exe: Permission denied
+--- ali restarts, bob keeps running
+'ali' was restarted.
+'ali' is stopped. The bot is off; open trades stay open at the broker.
+ali stopped: 502
+'ali' is running.
+ali started: 200
+bob untouched
+New password for 'bob': (hidden)
+bob's old password now: 403
+ali screen: Connected
+--- remove
+Nothing was deleted.
+'bob' was deleted.
+_app
+_clients
+_domain
+_env
+_template
+_web
+ali
+CLIENT           STATUS    RAM       DISK     LINK
+ali              running   268MB     452M     https://ali.localhost
+
+Server RAM: 1575 of 15988 MB used
+Server disk: 69G of 146G used
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  EncodeManager:                  217.473 KiB (1:6.0506 ratio)
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  EncodeManager:   Total: 276 rects, 2.99814 Mpixels
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  EncodeManager:          247.606 KiB (1:47.3119 ratio)
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  Connections: closed: 127.0.0.1::45624
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  ComparingUpdateTracker: 1.27163 Mpixels in / 496.592 kpixels out
+Dec 29 23:52:20 runnervmqxpcs bash[15437]:  ComparingUpdateTracker: (1:2.56072 ratio)
+     Active: active (exited) since Tue 2026-12-29 23:49:15 UTC; 3min 6s ago
+   Main PID: 10176 (code=exited, status=0/SUCCESS)
+        CPU: 53ms
+
+Dec 29 23:49:15 runnervmqxpcs systemd[1]: Starting MT5 client network 1...
+Dec 29 23:49:15 runnervmqxpcs systemd[1]: Finished MT5 client network 1.
+du: write error
+disk: template 1.9G, ali extra 158M
+active active active active active active
+Dec 29 23:49:03 runnervmqxpcs systemd[1]: Started MT5 Cloud panel.
+Dec 29 23:49:03 runnervmqxpcs systemd[1]: Started MT5 Cloud terminal.
+               total        used        free      shared  buff/cache   available
+Mem:           15988        1169         890          59       13928       14412
+3.2G	/opt/mt5
