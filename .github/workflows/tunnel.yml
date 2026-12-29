@@ -4,19 +4,23 @@ permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 6
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - run: |
-          mkdir w; echo hello > w/index.html; (cd w; nohup python3 -m http.server 6080 --bind 127.0.0.1 >/dev/null 2>&1 &)
-          curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
-          for proto in quic http2; do
-            echo "=== $proto"
-            nohup ./cf tunnel --no-autoupdate --protocol $proto --url http://127.0.0.1:6080 >cf.log 2>&1 & P=$!
-            sleep 25; cat cf.log
-            U=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' cf.log | head -1); H=${U#https://}
-            for t in 1 2 3; do echo "local: $(dig +short $H | tr '\n' ' ')"; echo "1111: $(dig +short @1.1.1.1 $H | tr '\n' ' ')"; curl -sS -m 10 -w ' HTTP %{http_code}\n' $U/ || true; sleep 8; done
-            IP=$(dig +short @1.1.1.1 $H | head -1); [ -n "$IP" ] && curl -sS -m 10 --resolve $H:443:$IP -w ' resolved HTTP %{http_code}\n' $U/ || true
-            kill $P
-          done > out.txt 2>&1 || true
+          pip install -q --break-system-packages websockify websocket-client
+          cat > srv.py <<'P'
+          import socket,time
+          s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(('127.0.0.1',5901)); s.listen()
+          while True:
+              c,_=s.accept(); c.sendall(b'RFB 003.008\n'); time.sleep(3); c.close()
+          P
+          nohup python3 srv.py >/dev/null 2>&1 &
+          nohup python3 -m websockify 127.0.0.1:6080 127.0.0.1:5901 >/dev/null 2>&1 &
+          nohup ssh -o StrictHostKeyChecking=accept-new -R 80:127.0.0.1:6080 nokey@localhost.run </dev/null >t.log 2>&1 &
+          sleep 15; H=$(grep -oE '[a-z0-9.-]+\.lhr\.life' t.log | tail -1)
+          for u in ws://127.0.0.1:6080 wss://$H; do for o in none https://$H; do timeout 25 python3 -c "
+          import websocket,sys
+          a={} if sys.argv[2]=='none' else {'origin':sys.argv[2]}
+          w=websocket.create_connection(sys.argv[1]+'/websockify',timeout=20,subprotocols=['binary'],**a); print(sys.argv[1][:6],'OK',w.recv())" $u $o 2>&1 | tail -1; done; done > out.txt || true
           gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/tunnel.txt" -f branch=mt5-out -f message=tunnel -f content="$(base64 -w0 out.txt)" --silent
