@@ -24,7 +24,7 @@ jobs:
           put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/mt5-out -f sha=$GITHUB_SHA --silent || true
           DISPLAY=:1 import -window root /tmp/s.png || true
-          { free -m; df -h /; du -sh ~/.mt5; ps aux --sort=-rss | head -12 | cut -c1-150; tail -5 /tmp/setup.log /tmp/vnc.log; } > /tmp/stats.txt 2>&1 || true
+          { free -m; df -h /; du -sh ~/.mt5; ps aux --sort=-rss | head -12 | cut -c1-150; tail -n 5 /tmp/setup.log /tmp/vnc.log; } > /tmp/stats.txt 2>&1 || true
           put /tmp/stats.txt stats.txt; put /tmp/s.png s.png || true
           curl -fsSLo cf https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64; chmod +x cf
           nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6080 >/tmp/cf.log 2>&1 &

@@ -7,7 +7,7 @@ sudo mkdir -pm755 /etc/apt/keyrings
 sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
 sudo wget -qNP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
 sudo apt-get update -qq
-sudo apt-get install -y -qq --install-recommends winehq-stable >/dev/null
+sudo apt-get install -y -qq --install-recommends winehq-staging >/dev/null
 sudo apt-get install -y -qq tigervnc-standalone-server tigervnc-tools novnc websockify openbox imagemagick x11-apps xdotool >/dev/null
 wine --version
 set +x
@@ -21,11 +21,11 @@ sleep 3
 nohup openbox >/tmp/ob.log 2>&1 &
 nohup websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5901 >/tmp/ws.log 2>&1 &
 WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -u; wineserver -w
-wine reg add 'HKCU\Software\Wine' /v Version /d win10 /f
+winecfg -v=win11; wineserver -w
 wget -qO /tmp/mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
 nohup wine /tmp/mt5setup.exe /auto >/tmp/setup.log 2>&1 &
 T="$WINEPREFIX/drive_c/Program Files/MetaTrader 5/terminal64.exe"
-for i in $(seq 60); do [ -f "$T" ] && break; sleep 5; done
+for i in $(seq 40); do [ -f "$T" ] && break; sleep 5; done
 sleep 40
 [ -f "$T" ]
 pgrep -f terminal64.exe || { nohup wine "$T" /portable >/tmp/mt5.log 2>&1 & sleep 30; }
