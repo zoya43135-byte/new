@@ -1,0 +1,44 @@
+local 12s title='runner@runnervmdxvd2 - noVNC' class='noVNC_connected' status='Connected (unencrypted) to runner@runnervmdxvd2' log=[]
+round 0
+cloudflare ERR Message: unknown error: net::ERR_NAME_NOT_RESOLVED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+#0 0x55db615c708a <unknown>
+#1 0x55db60dba935 <unknown>
+#2
+lhr ERR Message: timeout: Timed out receiving message from renderer: 36.956
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+#0 0x56124e87008a <unknown>
+#1 0x56124e06
+buttons ['Enter site', 'Go back']
+pinggy 16s title='runner@runnervmdxvd2 - noVNC' class='noVNC_connected' status='Connected (encrypted) to runner@runnervmdxvd2' log=[]
+bore ERR Message: unknown error: net::ERR_CONNECTION_REFUSED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+#0 0x55e28961908a <unknown>
+#1 0x55e288e0c935 <unknown>
+#
+round 1
+cloudflare 13s title='runner@runnervmdxvd2 - noVNC' class='noVNC_connected' status='Connected (encrypted) to runner@runnervmdxvd2' log=[]
+lhr ERR Message: timeout: Timed out receiving message from renderer: 37.494
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+#0 0x556a507b308a <unknown>
+#1 0x556a4ffa
+buttons ['Enter site', 'Go back']
+pinggy 16s title='runner@runnervmdxvd2 - noVNC' class='noVNC_connected' status='Connected (encrypted) to runner@runnervmdxvd2' log=[]
+bore ERR Message: unknown error: net::ERR_CONNECTION_REFUSED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+#0 0x55979164008a <unknown>
+#1 0x559790e33935 <unknown>
+#
+==> ng.log <==
+
+==> /tmp/ng.err <==
+
+==> 4.log <==
+
+Caused by:
+    Connection refused (os error 111)
