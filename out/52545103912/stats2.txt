@@ -1,0 +1,19 @@
+public link HTTP 000
+runner     11078  6.3  1.7 14720648 290424 ?     Sl   14:52   0:07 C:\Program Files\MetaTrader 5\terminal64.exe /portabl
+runner     11080  0.1  0.6 14006288 105212 ?     Ssl  14:52   0:00 C:\windows\system32\explorer.exe /desktop
+runner     10641  0.0  0.1  43952 29284 ?        S    14:50   0:00 Xtigervnc :1 -geometry 1280x720 -depth 24 -localhost 
+runner     11030  3.2  0.0  18756 16136 ?        Ss   14:52   0:03 /opt/wine-staging/lib/wine/../../bin/wineserver
+runner     11027  0.0  0.0 2651596 6884 ?        S    14:52   0:00 start.exe /exec /home/runner/.mt5/drive_c/Program Fil
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     23 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     29 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     35 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/3
+%Cpu(s):  0.4 us,  0.8 sy,  0.0 ni, 98.7 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st 
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+     22 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0
+     23 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/2
+     29 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1
+     35 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/3
+419M	/home/runner/.mt5/drive_c/Program Files/MetaTrader 5
