@@ -30,6 +30,13 @@ jobs:
           nohup ./cf tunnel --no-autoupdate --url http://127.0.0.1:6080 >/tmp/cf.log 2>&1 &
           for i in $(seq 30); do U=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cf.log | head -1 || true); [ -n "$U" ] && break; sleep 2; done
           printf '%s %s' "$U" "$(cat $RUNNER_TEMP/pw)" | openssl pkeyutl -encrypt -pubin -inkey mt5/pub.pem -pkeyopt rsa_padding_mode:oaep -out /tmp/link.enc
+          sleep 45
+          for i in 1 2 3; do
+            timeout 60 google-chrome --headless=new --no-sandbox --window-size=1280,760 --timeout=20000 --screenshot=/tmp/check.png "$U/vnc.html#autoconnect=true&resize=scale&password=$(cat $RUNNER_TEMP/pw)" >/tmp/chrome.log 2>&1 || true
+            [ -s /tmp/check.png ] && [ "$(stat -c %s /tmp/check.png)" -gt 40000 ] && break; sleep 8
+          done
+          { curl -s -o /dev/null -w 'public link HTTP %{http_code}\n' "$U/vnc.html"; ps aux --sort=-rss | grep -iE 'terminal64|wineserver|explorer|Xtigervnc' | grep -v grep | cut -c1-120; top -bn2 -d5 | grep -iE 'Cpu|terminal64' ; du -sh ~/.mt5/drive_c/Program*/MetaTrader*; } > /tmp/stats2.txt 2>&1 || true
+          put /tmp/stats2.txt stats2.txt; put /tmp/check.png check.png || true
           put /tmp/link.enc link.enc
       - name: Keep running for 90 minutes
         run: sleep 5400
