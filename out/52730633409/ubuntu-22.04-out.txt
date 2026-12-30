@@ -1,0 +1,7 @@
+install rc=1 0s
+[MT5 Cloud] STOPPED: port 443 is already used by another program. Use an empty server.
+inactive inactive inactive inactive inactive inactive
+-- No entries --
+               total        used        free      shared  buff/cache   available
+Mem:           15988        1042       12681          45        2264       14597
+du: cannot access '/opt/mt5': No such file or directory
