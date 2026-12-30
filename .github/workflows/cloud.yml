@@ -5,7 +5,7 @@ concurrency: { group: mt5-demo, cancel-in-progress: true }
 jobs:
   t:
     runs-on: ubuntu-24.04
-    timeout-minutes: 115
+    timeout-minutes: 160
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
@@ -16,4 +16,4 @@ jobs:
           cat ports.txt inst.txt | sed -E "s/Password: .*/Password: (hidden)/"; PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"; echo "install rc=$RC" > out.txt; pip install -q selenium --break-system-packages
           if [ $RC != 0 ]; then (tail -5 inst.txt; cat ports.txt) > f.txt; gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/fail.txt" -f branch=mt5-out -f message=fail -f content="$(base64 -w0 f.txt)" --silent; exit 1; fi
           bash demo/demo.sh >> out.txt 2>&1; cat out.txt
-          timeout 6000 bash demo/tunnel.sh "$PW" || true
+          timeout 8400 bash demo/tunnel.sh "$PW" || true
