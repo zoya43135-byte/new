@@ -1,0 +1,81 @@
+install rc=0 313s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+
+  CONTROL PANEL (add and manage clients)
+  Link:     https://panel.localhost
+  Username: admin
+  Password: (hidden)
+
+  Your own MT5: https://localhost   password (same as before)
+
+  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again.
+root link goes to: 200
+wrong password -> Wrong username or password.
+signed in after 0 s | clients: 0, room for 24 more | RAM 1.5 of 15.6 GB
+add ali: 4 s -> Your MT5 | Link: https://ali.localhost | Username: ali | Password: (hidden)
+add sara-01 with own password: 4 s
+add ali again -> ERROR 'ali' already exists. See: mt5 list
+add panel -> ERROR That name is reserved. Choose another one.
+ali running after 0 s
+Traceback (most recent call last):
+  File "/home/runner/work/new/new/test/admin.py", line 33, in <module>
+    say('client login ali:',client('ali','Ali',pa),'| wrong username:',client('ali','bob',pa),'| sara special password:',client('sara-01','sara-01','My $pecial "Pass" 9'))
+  File "/home/runner/work/new/new/test/admin.py", line 32, in client
+    d.switch_to.new_window('tab'); d.get(f'https://{n}.localhost/'); until(lambda:I('lp').is_displayed()); I('lu').send_keys(u); I('lp').send_keys(p); d.find_element(By.CSS_SELECTOR,'#in button').click(); w=until(lambda:T('s')=='Connected' or T('lm'),30); r=T('s') if T('s')=='Connected' else T('lm'); time.sleep(4); d.save_screenshot('/tmp/a4.png') if n=='ali' and r=='Connected' else 0; d.close(); d.switch_to.window(d.window_handles[0]); return r
+  File "/home/runner/.local/lib/python3.10/site-packages/selenium/webdriver/remote/webelement.py", line 277, in send_keys
+    self._execute(
+  File "/home/runner/.local/lib/python3.10/site-packages/selenium/webdriver/remote/webelement.py", line 532, in _execute
+    return self._parent.execute(command, params)
+  File "/home/runner/.local/lib/python3.10/site-packages/selenium/webdriver/remote/webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+  File "/home/runner/.local/lib/python3.10/site-packages/selenium/webdriver/remote/errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.ElementNotInteractableException: Message: element not interactable
+  (Session info: chrome=159.0.8154.58); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementnotinteractableexception
+Stacktrace:
+#0 0x563903bc5eca <unknown>
+#1 0x5639033cb102 <unknown>
+#2 0x56390340995e <unknown>
+#3 0x563903408dbb <unknown>
+#4 0x563903404fe3 <unknown>
+#5 0x563903404f89 <unknown>
+#6 0x563903449233 <unknown>
+#7 0x563903448a49 <unknown>
+#8 0x563903404617 <unknown>
+#9 0x56390340392f <unknown>
+#10 0x563903404401 <unknown>
+#11 0x563903b8028c <unknown>
+#12 0x563903b8840b <unknown>
+#13 0x563903b715e5 <unknown>
+#14 0x563903b8903e <unknown>
+#15 0x563903b59389 <unknown>
+#16 0x563903bb05a8 <unknown>
+#17 0x563903bb0749 <unknown>
+#18 0x563903bc4562 <unknown>
+#19 0x7fe1872949e3 <unknown>
+
+active active active active active active
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9884 (explore:disk$0) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9885 (explorer.exe) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9891 (wine_rpcrt4_io) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9893 (rpcss.exe) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9894 (wine_sechost_se) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9895 (wine_rpcrt4_ser) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9896 (wine_rpcrt4_ser) with signal SIGKILL.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Deactivated successfully.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: Stopped MT5 Cloud terminal.
+Dec 30 09:51:44 runnervmqxpcs systemd[1]: mt5-terminal.service: Consumed 15.651s CPU time.
+Dec 30 09:51:50 runnervmqxpcs systemd[1]: Stopping MT5 Cloud panel...
+Dec 30 09:51:50 runnervmqxpcs systemd[1]: Started MT5 Cloud terminal.
+Dec 30 09:51:50 runnervmqxpcs systemd[1]: mt5-panel.service: Deactivated successfully.
+Dec 30 09:51:50 runnervmqxpcs systemd[1]: Stopped MT5 Cloud panel.
+Dec 30 09:51:50 runnervmqxpcs systemd[1]: Started MT5 Cloud panel.
+               total        used        free      shared  buff/cache   available
+Mem:           15988        1441         818          68       13728       14132
+3.1G	/opt/mt5
