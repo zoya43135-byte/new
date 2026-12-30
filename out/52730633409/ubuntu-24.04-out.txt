@@ -1,0 +1,39 @@
+install rc=0 264s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+
+  CONTROL PANEL (add and manage clients)
+  Link:     https://panel.localhost
+  Username: admin
+  Password: (hidden)
+
+  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again.
+root link goes to: 302 https://panel.localhost/
+wrong password -> Wrong username or password.
+signed in after 0 s | clients: 0, room for 24 more | RAM 1.2 of 15.3 GB
+add ali: 4 s -> Your MT5 | Link: https://ali.localhost | Username: ali | Password: (hidden)
+add sara-01 with own password: 4 s
+add ali again -> ERROR A client called 'ali' already exists. Choose another name.
+add panel -> ERROR That name is reserved. Choose another one.
+ali running after 0 s
+client login ali: Connected | wrong username: Wrong username or password. | sara special password: Connected
+stop -> 2 s
+start -> 6 s
+old password after change: Wrong username or password.
+delete with wrong name -> Type sara-01 exactly.
+delete -> 6 s, folder left: 0
+sideways scroll on phone: False
+after sign out: 401
+errors ['https://panel.localhost/api/add - Failed to load resource: net::ERR_NETWORK_CHANGED', 'https://panel.localhost/api/add - Failed to load resource: net::ERR_NETWORK_CHANGED', 'https://panel.localhost/api/remove - Failed to load resource: net::ERR_NETWORK_CHANGED', 'https://panel.localhost/api/list - Failed to load resource: net::ERR_NETWORK_CHANGED']
+panel user as root: sudo: a password is required | injection: 401
+own MT5 services: inactive inactive
+inactive inactive inactive inactive inactive active
+-- No entries --
+               total        used        free      shared  buff/cache   available
+Mem:           15701        1421        2617          54       12054       14280
+3.0G	/opt/mt5
