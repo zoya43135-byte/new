@@ -1,0 +1,69 @@
+install rc=0 327s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+
+  CONTROL PANEL (add and manage clients)
+  Link:     https://panel.localhost
+  Username: admin
+  Password: (hidden)
+
+  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again.
+root link goes to: 302 https://panel.localhost/
+wrong password -> Wrong username or password.
+signed in after 0 s | clients: 0, room for 24 more | RAM 1.2 of 15.6 GB
+add ali: 4 s -> Your MT5 | Link: https://ali.localhost | Username: ali | Password: (hidden)
+add sara-01 with own password: 4 s
+add ali again -> ERROR 'ali' already exists. See: mt5 list
+add panel -> ERROR That name is reserved. Choose another one.
+ali running after 0 s
+Traceback (most recent call last):
+  File "/home/runner/work/new/new/test/admin.py", line 33, in <module>
+    say('client login ali:',client('ali','Ali',pa),'| wrong username:',client('ali','bob',pa),'| sara special password:',client('sara-01','sara-01','My $pecial "Pass" 9'))
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/new/new/test/admin.py", line 32, in client
+    d.switch_to.new_window('tab'); d.get(f'https://{n}.localhost/'); until(lambda:I('lp').is_displayed()); I('lu').send_keys(u); I('lp').send_keys(p); d.find_element(By.CSS_SELECTOR,'#in button').click(); w=until(lambda:T('s')=='Connected' or T('lm'),30); r=T('s') if T('s')=='Connected' else T('lm'); time.sleep(4); d.save_screenshot('/tmp/a4.png') if n=='ali' and r=='Connected' else 0; d.close(); d.switch_to.window(d.window_handles[0]); return r
+                                                                                                           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webelement.py", line 277, in send_keys
+    self._execute(
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webelement.py", line 532, in _execute
+    return self._parent.execute(command, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.ElementNotInteractableException: Message: element not interactable
+  (Session info: chrome=158.0.8127.88); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#elementnotinteractableexception
+Stacktrace:
+#0 0x55b9aef4508a <unknown>
+#1 0x55b9ae7387c2 <unknown>
+#2 0x55b9ae775f4e <unknown>
+#3 0x55b9ae7753ab <unknown>
+#4 0x55b9ae7715e3 <unknown>
+#5 0x55b9ae771589 <unknown>
+#6 0x55b9ae7b6ae3 <unknown>
+#7 0x55b9ae7b63f1 <unknown>
+#8 0x55b9ae770c27 <unknown>
+#9 0x55b9ae76ff3e <unknown>
+#10 0x55b9ae770a11 <unknown>
+#11 0x55b9aef06a3c <unknown>
+#12 0x55b9aef0527b <unknown>
+#13 0x55b9aeeeff25 <unknown>
+#14 0x55b9aef05eaa <unknown>
+#15 0x55b9aeed83e9 <unknown>
+#16 0x55b9aef2e758 <unknown>
+#17 0x55b9aef2e8f5 <unknown>
+#18 0x55b9aef43922 <unknown>
+#19 0x7fac7c89c8a4 <unknown>
+#20 0x7fac7c929b0c <unknown>
+
+inactive inactive inactive inactive inactive active
+-- No entries --
+               total        used        free      shared  buff/cache   available
+Mem:           15982        1564        2571          62       12255       14418
+3.0G	/opt/mt5
