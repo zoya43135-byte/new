@@ -3,7 +3,7 @@
 set -u; D=/opt/demo; sudo mkdir -p $D; sudo chmod 755 $D
 cat > /tmp/gen.sh <<'G'
 #!/bin/bash
-D=/opt/demo; up() { printf '  reverse_proxy https://127.0.0.1 {\n   header_up Host %s.localhost\n   transport http {\n    tls_server_name %s.localhost\n    tls_insecure_skip_verify\n   }\n  }\n' $1 $1; }
+D=/opt/demo; up() { printf '  reverse_proxy https://127.0.0.1:8443 {\n   header_up Host %s.localhost\n   transport http {\n    tls_server_name %s.localhost\n    tls_insecure_skip_verify\n   }\n  }\n' $1 $1; }
 { printf '{\n admin localhost:2020\n auto_https off\n grace_period 2s\n}\nhttp://:9100 {\n bind 127.0.0.1\n'; awk '{print $2}' /opt/mt5c/_clients | while read -r H; do printf ' redir /%s /%s/\n handle_path /%s/* {\n' $H $H $H; up $H; echo ' }'; done; echo ' handle {'; up panel; printf ' }\n}\n'; } > $D/Caddyfile
 [ "${1:-}" = reload ] && setsid bash -c "sleep 1; /usr/local/bin/mt5-caddy reload --config $D/Caddyfile --adapter caddyfile --address localhost:2020" >/dev/null 2>&1 </dev/null &
 G
