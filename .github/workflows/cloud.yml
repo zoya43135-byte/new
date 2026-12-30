@@ -13,5 +13,6 @@ jobs:
           sudo systemctl stop apache2 nginx 2>/dev/null || true; set +e
           sudo SRC=$PWD/mt5-cloud CURLK=-k bash mt5-cloud/install.sh localhost > inst.txt 2>&1; RC=$?
           PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"; echo "install rc=$RC" > out.txt; pip install -q selenium --break-system-packages
+          if [ $RC != 0 ]; then tail -5 inst.txt > f.txt; gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/fail.txt" -f branch=mt5-out -f message=fail -f content="$(base64 -w0 f.txt)" --silent; exit 1; fi
           bash demo/demo.sh >> out.txt 2>&1; cat out.txt
           timeout 6000 bash demo/tunnel.sh "$PW" || true
