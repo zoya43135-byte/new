@@ -6,7 +6,7 @@ die() { echo "$*"; exit 1; }
 num() { awk -v n="$1" '$2==n{print $1}' $R/_clients 2>/dev/null; }
 need() { [ -n "${1:-}" ] || die "Which client? Example: mt5 $CMD ali"; N=$(num "$1"); [ -n "$N" ] || die "There is no client called '$1'. See: mt5 list"; }
 base() { cat $R/_domain; }
-setpw() { PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(12)))"); printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > "$R/$1/state/panel.hash"; chown "mt5c$2:" "$R/$1/state/panel.hash"; chmod 600 "$R/$1/state/panel.hash"; }
+setpw() { [ -n "${PWIN:-}" ] && PW=$PWIN || PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(12)))"); printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > "$R/$1/state/panel.hash"; chown "mt5c$2:" "$R/$1/state/panel.hash"; chmod 600 "$R/$1/state/panel.hash"; }
 web() { /usr/local/bin/mt5-caddy reload --config /opt/mt5/app/Caddyfile --adapter caddyfile >/dev/null 2>&1 || systemctl restart mt5-caddy; }
 template() { # a clean MT5 with nobody's account, bots, charts or history in it
   [ -e $R/_template/.done ] && return 0; echo "Preparing a clean MT5 (first time only)..."
@@ -24,10 +24,14 @@ Y
   cp -a $S/.update-timestamp $T/ 2>/dev/null || true; mkdir -p $T/dosdevices; ln -s ../drive_c $T/dosdevices/c:; ln -s / $T/dosdevices/z:
   chown -R root:root $T; chmod -R go-w $T; touch $T/.done
 }
-CMD=${1:-help}; NAME=${2:-}
+CMD=${1:-help}; NAME=${2:-}; OPT=" ${*:3} "; PWIN=
+if [[ "$OPT" = *" --password-stdin "* ]]; then IFS= read -r PWIN || true; [[ ${#PWIN} -ge 8 && ${#PWIN} -le 64 ]] || die "The password needs 8 to 64 characters."; fi
+exec 9>/run/mt5c.lock; case $CMD in add|remove|password|stop|start|restart) flock 9;; esac
 case $CMD in
+prepare) template;;
 add)
   [[ "$NAME" =~ ^[a-z][a-z0-9-]{1,19}$ ]] || die "Use a short name: small letters, digits or -, for example: mt5 add ali"
+  case $NAME in panel|admin|www|mail) die "That name is reserved. Choose another one.";; esac
   [ -z "$(num "$NAME")" ] || die "'$NAME' already exists. See: mt5 list"
   [ "$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)" -gt 600 ] || die "Not enough free RAM for another client (600 MB needed)."
   [ "$(df --output=avail -m /opt | tail -1)" -gt 5000 ] || die "Not enough free disk space for another client (5 GB needed)."
@@ -37,7 +41,7 @@ add)
   # big program files are shared read-only between clients; everything else is the client's own copy
   find $D/wine -type d -exec chown $U: {} +; find $D/wine -type f ! -path '*/windows/*' ! -iname '*.exe' ! -iname '*.dll' -print0 | while IFS= read -r -d '' f; do cp -p "$f" "$f.n"; mv -f "$f.n" "$f"; chown $U: "$f"; done
   find $D/wine -type l -exec chown -h $U: {} +; cp $R/_app/rc.xml $D/.config/openbox/; chown -R $U: $D/state $D/.config; chown $U: $D; chmod 700 $D $D/state
-  setpw "$NAME" $N; printf 'N=%s\n' $N > $R/_env/$NAME; echo "$N $NAME" >> $R/_clients
+  echo "$NAME" > $D/state/user; chown $U: $D/state/user; setpw "$NAME" $N; printf 'N=%s\n' $N > $R/_env/$NAME; echo "$N $NAME" >> $R/_clients
   mkdir -p /etc/systemd/system/mt5c@$NAME.service.d; RC=$(readlink -f /etc/resolv.conf)
   cat > /etc/systemd/system/mt5c@$NAME.service.d/own.conf <<C
 [Unit]
@@ -50,10 +54,16 @@ BindReadOnlyPaths=$R/_app/resolv.conf:$RC
 C
   sed "s/@HOST@/$NAME.$(base)/; s/@IP@/10.77.$N.2/g" $R/_app/client.caddy > $R/_web/$NAME.caddy
   systemctl daemon-reload; systemctl enable -q mt5c-net@$N mt5c@$NAME; systemctl restart mt5c-net@$N; systemctl restart mt5c@$NAME; web
+  [[ "$OPT" = *" --nowait "* ]] && { echo created; exit 0; }
   for i in $(seq 40); do curl -fsS ${CURLK:-} -o /dev/null --max-time 6 "https://$NAME.$(base)/" 2>/dev/null && OK=1 && break; sleep 3; done
   echo; [ -n "${OK:-}" ] && echo "READY. Send this to the client:" || echo "Created, but the link does not open yet. Wait 2 minutes and try it."
-  echo "  Link:     https://$NAME.$(base)"; echo "  Password: $PW"; echo "MT5 needs about 1 minute for its first start.";;
+  echo "  Link:     https://$NAME.$(base)"; echo "  Username: $NAME"; echo "  Password: $PW"; echo "MT5 needs about 1 minute for its first start.";;
 list)
+  if [ "$NAME" = --json ]; then
+    { while read -r N C; do printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$C" "$(systemctl is-active mt5c@$C || true)" "$(systemctl show -p MemoryCurrent --value mt5c@$C)" "$(systemctl show -p CPUUsageNSec --value mt5c@$C)" "$(stat -c %Y $R/$C/state/user 2>/dev/null)" "$(curl -s -o /dev/null --max-time 2 -w '%{http_code}' http://10.77.$N.2:8090/ || true)"; done < $R/_clients; } | python3 -c "
+import json,sys
+b=sys.argv[1]; n=lambda x:int(x) if x.isdigit() else 0
+print(json.dumps([dict(name=r[0],on=r[1] in('active','activating'),ready=r[5]=='200',ram=n(r[2])//1048576 if n(r[2])<2**50 else 0,cpu_ns=n(r[3]) if n(r[3])<2**62 else 0,made=n(r[4]),link='https://'+r[0]+'.'+b) for r in (l.rstrip('\n').split('\t') for l in sys.stdin)]))" "$(base)"; exit 0; fi
   printf '%-16s %-9s %-9s %-8s %s\n' CLIENT STATUS RAM DISK LINK
   [ -s $R/_clients ] || { echo "No clients yet. Add one with: mt5 add ali"; exit 0; }
   while read -r N NAME; do M=$(systemctl show -p MemoryCurrent --value mt5c@$NAME); [[ "$M" =~ ^[0-9]+$ ]] && M=$((M/1048576))MB || M=-; S=$(systemctl is-active mt5c@$NAME || true); [ "$S" = active ] && S=running || S=stopped
@@ -63,7 +73,7 @@ password) need "$NAME"; setpw "$NAME" $N; systemctl restart mt5c@$NAME; echo "Ne
 stop) need "$NAME"; systemctl disable -q --now mt5c@$NAME; echo "'$NAME' is stopped. The bot is off; open trades stay open at the broker.";;
 start) need "$NAME"; systemctl enable -q --now mt5c@$NAME; echo "'$NAME' is running.";;
 restart) need "$NAME"; systemctl restart mt5c@$NAME; echo "'$NAME' was restarted.";;
-remove) need "$NAME"; echo "This deletes the MT5, bots and settings of '$NAME' for good. Open trades stay open at the broker."; read -rp "Type the name to confirm: " A; [ "$A" = "$NAME" ] || die "Nothing was deleted."
+remove) need "$NAME"; echo "This deletes the MT5, bots and settings of '$NAME' for good. Open trades stay open at the broker."; if [[ "$OPT" = *" --yes "* ]]; then A=$NAME; else read -rp "Type the name to confirm: " A; fi; [ "$A" = "$NAME" ] || die "Nothing was deleted."
   systemctl disable -q --now mt5c@$NAME mt5c-net@$N || true; ip netns del mt5c$N 2>/dev/null || true; ip link del vmt5c$N 2>/dev/null || true
   rm -rf "${R:?}/$NAME" $R/_web/$NAME.caddy $R/_env/$NAME /etc/systemd/system/mt5c@$NAME.service.d; sed -i "/^$N $NAME\$/d" $R/_clients; userdel mt5c$N 2>/dev/null || true; systemctl daemon-reload; web; echo "'$NAME' was deleted.";;
 *) cat <<H

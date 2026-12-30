@@ -16,14 +16,14 @@ dpkg --add-architecture i386; mkdir -p /etc/apt/keyrings; $APT update >>$LOG 2>&
 curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /etc/apt/keyrings/winehq-archive.key
 curl -fsSL "https://dl.winehq.org/wine-builds/ubuntu/dists/$VERSION_CODENAME/winehq-$VERSION_CODENAME.sources" -o "/etc/apt/sources.list.d/winehq-$VERSION_CODENAME.sources"
 $APT update >>$LOG 2>&1; $APT install --install-recommends winehq-staging >>$LOG 2>&1
-$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps xdotool wmctrl x11-utils iptables iproute2 >>$LOG 2>&1
+$APT install tigervnc-standalone-server novnc websockify openbox imagemagick python3 procps xdotool wmctrl x11-utils iptables iproute2 sudo >>$LOG 2>&1
 if [ "$(free -m | awk '/Mem/{print $2}')" -lt 3500 ] && [ -z "$(swapon --noheadings)" ]; then fallocate -l 2G /swap-mt5 && chmod 600 /swap-mt5 && mkswap /swap-mt5 >>$LOG && swapon /swap-mt5 && echo '/swap-mt5 none swap sw 0 0' >> /etc/fstab; fi
 say "2/5 Setting up the panel..."
 id mt5 >/dev/null 2>&1 || useradd -r -m -d /opt/mt5 -s /usr/sbin/nologin mt5
 mkdir -p /opt/mt5/app /opt/mt5/state
 mkdir -p /opt/mt5c/_app /opt/mt5c/_web /opt/mt5c/_env
-for f in panel.py panel.html terminal.sh rc.xml client.sh client.caddy net.sh mt5; do case $SRC in http*) curl -fsSL "$SRC/$f" -o /opt/mt5/app/$f;; *) cp "$SRC/$f" /opt/mt5/app/$f;; esac; done
-cp /opt/mt5/app/{panel.py,panel.html,terminal.sh,rc.xml,client.sh,client.caddy,net.sh} /opt/mt5c/_app/; install -m755 /opt/mt5/app/mt5 /usr/local/sbin/mt5; chown -R root:root /opt/mt5c/_app; chmod 755 /opt/mt5c /opt/mt5c/_app /opt/mt5c/_web; touch /opt/mt5c/_clients
+for f in panel.py panel.html terminal.sh rc.xml client.sh client.caddy net.sh mt5 admin.py admin.html; do case $SRC in http*) curl -fsSL "$SRC/$f" -o /opt/mt5/app/$f;; *) cp "$SRC/$f" /opt/mt5/app/$f;; esac; done
+cp /opt/mt5/app/{panel.py,panel.html,terminal.sh,rc.xml,client.sh,client.caddy,net.sh,admin.py,admin.html} /opt/mt5c/_app/; install -m755 /opt/mt5/app/mt5 /usr/local/sbin/mt5; chown -R root:root /opt/mt5c/_app; chmod 755 /opt/mt5c /opt/mt5c/_app /opt/mt5c/_web; touch /opt/mt5c/_clients
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /opt/mt5c/_app/resolv.conf
 cat > /etc/systemd/system/mt5c-net@.service <<'C'
 [Unit]
@@ -65,6 +65,7 @@ BindReadOnlyPaths=/opt/mt5c/_app:/opt/mt5/app
 [Install]
 WantedBy=multi-user.target
 C
+OWN=/opt/mt5/state/own; [ ! -s /opt/mt5/state/panel.hash ] || [ -e /opt/mt5c/_admin/fresh ] || touch $OWN
 if [ -s /opt/mt5/state/panel.hash ]; then PW="(same as before)"; else
 PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(14)))")
 printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > /opt/mt5/state/panel.hash
@@ -102,6 +103,16 @@ if [ ! -x /usr/local/bin/mt5-caddy ]; then
   curl -fsSL "https://github.com/caddyserver/caddy/releases/download/v$V/caddy_${V}_linux_amd64.tar.gz" | tar xz -C /tmp caddy; install -m755 /tmp/caddy /usr/local/bin/mt5-caddy
 fi
 echo "$DOMAIN" > /opt/mt5c/_domain
+# the control panel runs as its own user and may only use the mt5 command
+id mt5admin >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin mt5admin
+mkdir -p /opt/mt5c/_admin; [ -e $OWN ] || touch /opt/mt5c/_admin/fresh; chown mt5admin: /opt/mt5c/_admin; chmod 700 /opt/mt5c/_admin
+echo 'mt5admin ALL=(root) NOPASSWD: /usr/local/sbin/mt5' > /etc/sudoers.d/mt5admin; chmod 440 /etc/sudoers.d/mt5admin
+if [ -s /opt/mt5c/_admin/hash ]; then APW="(same as before)"; else
+  APW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(14)))")
+  printf %s "$APW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > /opt/mt5c/_admin/hash; chown mt5admin: /opt/mt5c/_admin/hash; chmod 600 /opt/mt5c/_admin/hash
+fi
+printf '[Unit]\nDescription=MT5 control panel\nAfter=network.target\n[Service]\nUser=mt5admin\nExecStart=/usr/bin/python3 /opt/mt5c/_app/admin.py\nRestart=always\nRestartSec=3\n[Install]\nWantedBy=multi-user.target\n' > /etc/systemd/system/mt5-admin.service
+printf 'panel.%s {\n\treverse_proxy 127.0.0.1:8099\n}\n' "$DOMAIN" > /opt/mt5c/_web/panel.caddy
 cat > /opt/mt5/app/Caddyfile <<C
 import /opt/mt5c/_web/*.caddy
 $DOMAIN {
@@ -123,11 +134,16 @@ $DOMAIN {
 	}
 }
 C
+[ -e $OWN ] || printf 'import /opt/mt5c/_web/*.caddy\n%s {\n\tredir https://panel.%s{uri}\n}\n' "$DOMAIN" "$DOMAIN" > /opt/mt5/app/Caddyfile
 unit caddy mt5-panel.service "/usr/local/bin/mt5-caddy run --config /opt/mt5/app/Caddyfile --adapter caddyfile" "AmbientCapabilities=CAP_NET_BIND_SERVICE"
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow 80/tcp >>$LOG; ufw allow 443/tcp >>$LOG; fi
-systemctl daemon-reload; systemctl enable mt5-panel mt5-terminal mt5-caddy >>$LOG 2>&1; systemctl restart mt5-panel mt5-terminal mt5-caddy
+systemctl daemon-reload; systemctl enable mt5-caddy mt5-admin >>$LOG 2>&1; systemctl restart mt5-admin
+if [ -e $OWN ]; then systemctl enable mt5-panel mt5-terminal >>$LOG 2>&1; systemctl restart mt5-panel mt5-terminal
+else systemctl disable --now mt5-panel mt5-terminal mt5-view mt5-wm mt5-screen >>$LOG 2>&1 || true; fi
+systemctl restart mt5-caddy; mt5 prepare >>$LOG 2>&1
 say "5/5 Checking..."
-OK=; for i in $(seq 30); do curl -fsS -o /dev/null --max-time 8 ${CURLK:-} "https://$DOMAIN/" 2>>$LOG && OK=1 && break; sleep 4; done
-echo; [ -n "$OK" ] && say "READY" || say "Installed, but https://$DOMAIN did not open yet. Check that ports 80 and 443 are open in your provider's firewall."
-echo "  Link:     https://$DOMAIN"; echo "  Password: $PW"; echo "  (Save this password. For a new one: rm /opt/mt5/state/panel.hash and run this again.)"
-echo; echo "  More clients on this server: mt5 add ali     (all commands: mt5)"
+OK=; for i in $(seq 40); do curl -fsS -o /dev/null --max-time 8 ${CURLK:-} "https://panel.$DOMAIN/" 2>>$LOG && OK=1 && break; sleep 4; done
+echo; [ -n "$OK" ] && say "READY" || say "Installed, but https://panel.$DOMAIN did not open yet. Check that ports 80 and 443 are open in your provider's firewall."
+echo; echo "  CONTROL PANEL (add and manage clients)"; echo "  Link:     https://panel.$DOMAIN"; echo "  Username: admin"; echo "  Password: $APW"
+[ -e $OWN ] && { echo; echo "  Your own MT5: https://$DOMAIN   password $PW"; }
+echo; echo "  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again."

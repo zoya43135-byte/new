@@ -4,6 +4,7 @@ import hashlib,hmac,http.server,json,os,re,secrets,subprocess,threading,time,url
 B='/opt/mt5'; S=B+'/state'; C=os.environ['WINEPREFIX']+'/drive_c'; P=C+'/Program Files/MetaTrader 5'; X=P+'/MQL5/Experts'; PR=P+'/MQL5/Presets'
 HTML=open(B+'/app/panel.html',encoding='utf-8').read(); lock=threading.Lock(); sessions={}
 MAX=20*1024*1024
+USER=open(S+'/user').read().strip() if os.path.exists(S+'/user') else ''
 def good(pw):
     salt,h=open(S+'/panel.hash').read().split(); return hmac.compare_digest(hashlib.scrypt(pw.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1).hex(),h)
 def build(p):
@@ -34,7 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
         m=re.search(r'(?:^|; )mt5=([0-9a-f]+)',s.headers.get('Cookie') or ''); return bool(m) and sessions.get(m[1],0)>time.time()
     def do_GET(s):
         p=urllib.parse.urlparse(s.path).path
-        if p=='/': return s.out(200,HTML,'text/html; charset=utf-8')
+        if p=='/': return s.out(200,HTML.replace('data-user=""','data-user="1"') if USER else HTML,'text/html; charset=utf-8')
         if not s.ok(): return s.out(401,{'msg':'Sign in first.'})
         if p=='/auth': return s.out(200,{})
         if p=='/api/load': return s.out(200,load())
@@ -45,7 +46,9 @@ class H(http.server.BaseHTTPRequestHandler):
         body=s.rfile.read(n)
         if s.headers.get('X-Panel')!='1': return s.out(400,{'msg':'Bad request.'})
         if u.path=='/api/login':
-            if not good(body.decode('utf-8','replace').strip()): time.sleep(2); return s.out(403,{'msg':'Wrong password.'})
+            u_,_,w_=body.decode('utf-8','replace').partition('\n')
+            if not USER: w_=w_ or u_
+            if (USER and u_.strip().lower()!=USER) or not good(w_.strip()): time.sleep(2); return s.out(403,{'msg':'Wrong username or password.' if USER else 'Wrong password.'})
             t=secrets.token_hex(24); sessions[t]=time.time()+30*86400
             sec='; Secure' if s.headers.get('X-Forwarded-Proto')=='https' else ''
             return s.out(200,{},h=[('Set-Cookie',f'mt5={t}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000{sec}')])
