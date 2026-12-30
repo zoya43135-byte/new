@@ -1,0 +1,21 @@
+tunnel 3: made
+panel opens: 0
+client made: TIMEOUT
+Traceback (most recent call last):
+  File "/home/runner/work/new/new/demo/check.py", line 17, in <module>
+    I('new').click(); I('nu').send_keys('check'); I('ns').click(); say('client made:',until(lambda:I('dd').is_displayed(),90)); r=T('dp'); link=re.search(r'Link: (\S+)',r)[1]; cp=re.search(r'Password: (\S+)',r)[1]; say('client has a public link:',link.startswith(U)); time.sleep(60)
+                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
+panel opens: 0
+client made: 2
+Traceback (most recent call last):
+  File "/home/runner/work/new/new/demo/check.py", line 17, in <module>
+    I('new').click(); I('nu').send_keys('check'); I('ns').click(); say('client made:',until(lambda:I('dd').is_displayed(),90)); r=T('dp'); link=re.search(r'Link: (\S+)',r)[1]; cp=re.search(r'Password: (\S+)',r)[1]; say('client has a public link:',link.startswith(U)); time.sleep(60)
+                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
+panel opens: 0
+client made: 2
+client has a public link: True
+client MT5 screen: 3
+deleted: TIMEOUT
+ALL GOOD
