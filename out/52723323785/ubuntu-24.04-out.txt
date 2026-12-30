@@ -1,0 +1,29 @@
+install rc=0 274s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+
+  CONTROL PANEL (add and manage clients)
+  Link:     https://panel.localhost
+  Username: admin
+  Password: (hidden)
+
+  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again.
+root link goes to: 302 https://panel.localhost/
+wrong password -> Wrong username or password.
+signed in after 0 s | clients: 0, room for 24 more | RAM 1.2 of 15.6 GB
+ERROR No connection. Try again.
+Traceback (most recent call last):
+  File "/home/runner/work/new/new/test/admin.py", line 27, in <module>
+    t,r=add('ali'); say(r[:200]) if 'ERROR' in r else 0; pa=re.search(r'Password: (\S+)',r)[1]; say('add ali:',t,'s ->',re.sub(r'Password: \S+','Password: (hidden)',r).replace('\n',' | ')); d.save_screenshot('/tmp/a2.png'); I('dd').find_element(By.CSS_SELECTOR,'[data-x]').click()
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
+inactive inactive inactive inactive inactive active
+-- No entries --
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1148        3303          43       11921       14835
+3.0G	/opt/mt5
