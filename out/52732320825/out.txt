@@ -1,0 +1,43 @@
+install rc=0
+tunnel 0: made
+tunnel 1: made
+tunnel 2: made
+tunnel 3: made
+tunnel 4: made
+names resolving: 0 of 5
+    d.get(U); until(lambda:I('in').is_displayed()); I('u').send_keys('admin'); I('p').send_keys(pw); I('in').find_element(By.TAG_NAME,'button').click(); say('panel opens:',until(lambda:I('app').is_displayed()))
+    ^^^^^^^^
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 589, in get
+    self.execute(Command.GET, {"url": url})
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.WebDriverException: Message: unknown error: net::ERR_NAME_NOT_RESOLVED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+
+    d.get(U); until(lambda:I('in').is_displayed()); I('u').send_keys('admin'); I('p').send_keys(pw); I('in').find_element(By.TAG_NAME,'button').click(); say('panel opens:',until(lambda:I('app').is_displayed()))
+    ^^^^^^^^
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 589, in get
+    self.execute(Command.GET, {"url": url})
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.WebDriverException: Message: unknown error: net::ERR_NAME_NOT_RESOLVED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+
+    d.get(U); until(lambda:I('in').is_displayed()); I('u').send_keys('admin'); I('p').send_keys(pw); I('in').find_element(By.TAG_NAME,'button').click(); say('panel opens:',until(lambda:I('app').is_displayed()))
+    ^^^^^^^^
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 589, in get
+    self.execute(Command.GET, {"url": url})
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/webdriver.py", line 569, in execute
+    self.error_handler.check_response(response)
+  File "/home/runner/.local/lib/python3.12/site-packages/selenium/webdriver/remote/errorhandler.py", line 234, in check_response
+    raise exception_class(message, screen, stacktrace)
+selenium.common.exceptions.WebDriverException: Message: unknown error: net::ERR_NAME_NOT_RESOLVED
+  (Session info: chrome=158.0.8127.88)
+Stacktrace:
+
