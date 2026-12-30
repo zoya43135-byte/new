@@ -11,7 +11,7 @@ def job():
     t=time.time()
     p=StableDiffusionXLPipeline.from_pretrained('SG161222/RealVisXL_V5.0_Lightning',torch_dtype=torch.float16,variant='fp16').to('cuda')
     p.scheduler=DPMSolverMultistepScheduler.from_config(p.scheduler.config,use_karras_sigmas=True,algorithm_type='sde-dpmsolver++')
-    p.enable_vae_slicing();print('load',time.time()-t)
+    p.vae.enable_slicing();print('load',time.time()-t)
     man='handsome 26 year old Pakistani man, short trimmed beard, black hair, olive green hoodie'
     S={'a_desk':f'commercial advertising film still, {man}, sitting at a home desk at night, worried expression, hand on forehead, looking down at an open laptop seen from behind, warm desk lamp, bookshelf in background, shallow depth of field, 35mm, natural skin texture',
     'b_dark':f'commercial advertising film still, {man}, in a pitch dark room during a power cut, face lit only by cold blue light of a phone held in his hand, shocked frustrated expression, black background, high contrast, 50mm, natural skin texture',
@@ -40,7 +40,7 @@ def wan():
     im=Image.open(f'{O}/a_desk_0.jpg');w=int(1344*704/1280);im=im.crop(((768-w)//2,0,(768+w)//2,1344)).resize((704,1280),Image.LANCZOS)
     x=p(image=im,prompt_embeds=pe.cuda(),negative_prompt_embeds=ne.cuda(),height=1280,width=704,num_frames=49,num_inference_steps=20,guidance_scale=5.0,generator=torch.Generator('cuda').manual_seed(1),output_type='np').frames[0]
     print('video',round(time.time()-t),x.min(),x.max(),torch.cuda.max_memory_allocated()/1e9);export_to_video(x,f'{O}/wan_a.mp4',fps=24,quality=9)
-for f in(job,wan):
+for f in(job,):
     try:f()
     except Exception:traceback.print_exc()
     gc.collect();torch.cuda.empty_cache();z()
