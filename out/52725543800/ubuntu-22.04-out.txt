@@ -1,0 +1,56 @@
+install rc=0 337s
+[MT5 Cloud] 1/5 Installing Wine and tools (3-6 minutes)...
+[MT5 Cloud] 2/5 Setting up the panel...
+[MT5 Cloud] 3/5 Installing MetaTrader 5 (2-4 minutes)...
+[MT5 Cloud] 4/5 Setting up the secure web address...
+[MT5 Cloud] 5/5 Checking...
+
+[MT5 Cloud] READY
+
+  CONTROL PANEL (add and manage clients)
+  Link:     https://panel.localhost
+  Username: admin
+  Password: (hidden)
+
+  Your own MT5: https://localhost   password (same as before)
+
+  Save these. New admin password: rm /opt/mt5c/_admin/hash and run this again.
+root link goes to: 200
+wrong password -> Wrong username or password.
+signed in after 0 s | clients: 0, room for 24 more | RAM 1.5 of 15.6 GB
+add ali: 4 s -> Your MT5 | Link: https://ali.localhost | Username: ali | Password: (hidden)
+add sara-01 with own password: 4 s
+add ali again -> ERROR A client called 'ali' already exists. Choose another name.
+add panel -> ERROR That name is reserved. Choose another one.
+ali running after 0 s
+client login ali: Connected | wrong username: Wrong username or password. | sara special password: Connected
+stop -> 2 s
+start -> 6 s
+old password after change: Wrong username or password.
+delete with wrong name -> Type sara-01 exactly.
+delete -> 4 s, folder left: 0
+sideways scroll on phone: False
+after sign out: 401
+errors ['https://panel.localhost/api/add - Failed to load resource: net::ERR_NETWORK_CHANGED', 'https://panel.localhost/api/add - Failed to load resource: net::ERR_NETWORK_CHANGED', 'alhost/ 39:185 Uncaught TypeError: Failed to fetch dynamically imported module: https://ali.localhost/screen/core/rfb.js', 'https://panel.localhost/api/remove - Failed to load resource: net::ERR_NETWORK_CHANGED']
+panel user as root: sudo: a password is required | injection: 401
+own MT5 services: active active
+own MT5 link: 200
+active active active active active active
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9904 (explore:disk$0) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9905 (explorer.exe) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9911 (wine_rpcrt4_io) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9913 (rpcss.exe) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9916 (n/a) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9917 (n/a) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Killing process 9918 (n/a) with signal SIGKILL.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Deactivated successfully.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: Stopped MT5 Cloud terminal.
+Dec 30 10:00:35 runnervmqxpcs systemd[1]: mt5-terminal.service: Consumed 11.010s CPU time.
+Dec 30 10:00:41 runnervmqxpcs systemd[1]: Stopping MT5 Cloud panel...
+Dec 30 10:00:41 runnervmqxpcs systemd[1]: Started MT5 Cloud terminal.
+Dec 30 10:00:41 runnervmqxpcs systemd[1]: mt5-panel.service: Deactivated successfully.
+Dec 30 10:00:41 runnervmqxpcs systemd[1]: Stopped MT5 Cloud panel.
+Dec 30 10:00:41 runnervmqxpcs systemd[1]: Started MT5 Cloud panel.
+               total        used        free      shared  buff/cache   available
+Mem:           15988        1214        1474          61       13299       14366
+3.1G	/opt/mt5
