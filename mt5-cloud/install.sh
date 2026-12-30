@@ -114,6 +114,9 @@ fi
 printf '[Unit]\nDescription=MT5 control panel\nAfter=network.target\n[Service]\nUser=mt5admin\nExecStart=/usr/bin/python3 /opt/mt5c/_app/admin.py\nRestart=always\nRestartSec=3\n[Install]\nWantedBy=multi-user.target\n' > /etc/systemd/system/mt5-admin.service
 printf 'panel.%s {\n\treverse_proxy 127.0.0.1:8099\n}\n' "$DOMAIN" > /opt/mt5c/_web/panel.caddy
 cat > /opt/mt5/app/Caddyfile <<C
+{
+	grace_period 4s
+}
 import /opt/mt5c/_web/*.caddy
 $DOMAIN {
 	handle /ws {
@@ -134,7 +137,7 @@ $DOMAIN {
 	}
 }
 C
-[ -e $OWN ] || printf 'import /opt/mt5c/_web/*.caddy\n%s {\n\tredir https://panel.%s{uri}\n}\n' "$DOMAIN" "$DOMAIN" > /opt/mt5/app/Caddyfile
+[ -e $OWN ] || printf '{\n\tgrace_period 4s\n}\nimport /opt/mt5c/_web/*.caddy\n%s {\n\tredir https://panel.%s{uri}\n}\n' "$DOMAIN" "$DOMAIN" > /opt/mt5/app/Caddyfile
 unit caddy mt5-panel.service "/usr/local/bin/mt5-caddy run --config /opt/mt5/app/Caddyfile --adapter caddyfile" "AmbientCapabilities=CAP_NET_BIND_SERVICE"
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow 80/tcp >>$LOG; ufw allow 443/tcp >>$LOG; fi
 systemctl daemon-reload; systemctl enable mt5-caddy mt5-admin >>$LOG 2>&1; systemctl restart mt5-admin

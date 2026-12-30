@@ -24,7 +24,7 @@ def add(n,p=None):
     if p: I('np').clear(); I('np').send_keys(p)
     I('ns').click(); t=until(lambda:I('dd').is_displayed() or T('nm'),90); r=T('dp') if I('dd').is_displayed() else 'ERROR '+T('nm')
     return t,r
-t,r=add('ali'); pa=re.search(r'Password: (\S+)',r)[1]; say('add ali:',t,'s ->',re.sub(r'Password: \S+','Password: (hidden)',r).replace('\n',' | ')); d.save_screenshot('/tmp/a2.png'); I('dd').find_element(By.CSS_SELECTOR,'[data-x]').click()
+t,r=add('ali'); say(r[:200]) if 'ERROR' in r else 0; pa=re.search(r'Password: (\S+)',r)[1]; say('add ali:',t,'s ->',re.sub(r'Password: \S+','Password: (hidden)',r).replace('\n',' | ')); d.save_screenshot('/tmp/a2.png'); I('dd').find_element(By.CSS_SELECTOR,'[data-x]').click()
 t,r=add('sara-01','My $pecial "Pass" 9'); say('add sara-01 with own password:',t,'s'); I('dd').find_element(By.CSS_SELECTOR,'[data-x]').click()
 say('add ali again ->',add('ali')[1]); d.find_element(By.CSS_SELECTOR,'#dn [data-x]').click(); say('add panel ->',add('panel')[1]); d.find_element(By.CSS_SELECTOR,'#dn [data-x]').click()
 say('ali running after',until(lambda:state('ali')=='Running',90),'s'); time.sleep(45); d.save_screenshot('/tmp/a3.png')

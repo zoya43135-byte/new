@@ -7,7 +7,8 @@ num() { awk -v n="$1" '$2==n{print $1}' $R/_clients 2>/dev/null; }
 need() { [ -n "${1:-}" ] || die "Which client? Example: mt5 $CMD ali"; N=$(num "$1"); [ -n "$N" ] || die "There is no client called '$1'. See: mt5 list"; }
 base() { cat $R/_domain; }
 setpw() { [ -n "${PWIN:-}" ] && PW=$PWIN || PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(12)))"); printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > "$R/$1/state/panel.hash"; chown "mt5c$2:" "$R/$1/state/panel.hash"; chmod 600 "$R/$1/state/panel.hash"; }
-web() { /usr/local/bin/mt5-caddy reload --config /opt/mt5/app/Caddyfile --adapter caddyfile >/dev/null 2>&1 || systemctl restart mt5-caddy; }
+web() { # in the background: a reload waits for open requests, and the control panel's own request is one of them
+  setsid bash -c 'sleep 1; /usr/local/bin/mt5-caddy reload --config /opt/mt5/app/Caddyfile --adapter caddyfile || systemctl restart mt5-caddy' >/dev/null 2>&1 </dev/null 9>&- & }
 template() { # a clean MT5 with nobody's account, bots, charts or history in it
   [ -e $R/_template/.done ] && return 0; echo "Preparing a clean MT5 (first time only)..."
   S=/opt/mt5/wine; T=$R/_template; rm -rf $T; mkdir -p "$T/$P/Config" $T/drive_c/users

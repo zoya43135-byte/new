@@ -6,11 +6,11 @@ def mt5(*a,pw=None,t=170):
     r=subprocess.run(['sudo','-n','/usr/local/sbin/mt5',*a],input=(pw+'\n') if pw else '',capture_output=True,text=True,timeout=t); return r.returncode==0,(r.stdout+r.stderr).strip()
 def mk(pw): s=secrets.token_bytes(16); return s.hex()+' '+hashlib.scrypt(pw.encode(),salt=s,n=16384,r=8,p=1).hex()
 def good(pw): s,h=open(A+'/hash').read().split(); return hmac.compare_digest(hashlib.scrypt(pw.encode(),salt=bytes.fromhex(s),n=16384,r=8,p=1).hex(),h)
-def server():
+def server(used):
     m={l.split(':')[0]:int(l.split()[1])//1024 for l in open('/proc/meminfo')}; d=os.statvfs('/opt'); v=[int(x) for x in open('/proc/stat').readline().split()[1:9]]
     with lk: o=last.get('cpu',(0,0)); last['cpu']=(sum(v),v[3]+v[4])
     t=max(1,sum(v)-o[0]); free=d.f_bavail*d.f_frsize/1e9
-    return dict(cores=os.cpu_count(),cpu=max(0,min(100,round(100*(1-(v[3]+v[4]-o[1])/t)))),ram=m['MemTotal']-m['MemAvailable'],ram_total=m['MemTotal'],disk=round((d.f_blocks-d.f_bfree)*d.f_frsize/1e9),disk_total=round(d.f_blocks*d.f_frsize/1e9),room=max(0,int(min((m['MemAvailable']-500)/330,(free-5)/1))))
+    return dict(cores=os.cpu_count(),cpu=max(0,min(100,round(100*(1-(v[3]+v[4]-o[1])/t)))),ram=m['MemTotal']-m['MemAvailable'],ram_total=m['MemTotal'],disk=round((d.f_blocks-d.f_bfree)*d.f_frsize/1e9),disk_total=round(d.f_blocks*d.f_frsize/1e9),room=max(0,int(min((m['MemAvailable']-700)/400,free-5,os.cpu_count()*6-used))))
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def log_message(s,*a): pass
@@ -24,7 +24,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if s.path=='/': return s.out(200,HTML,'text/html; charset=utf-8')
         if not s.tok(): return s.out(401,{'msg':'Sign in first.'})
         if s.path=='/api/list':
-            ok,t=mt5('list','--json'); return s.out(200,dict(server=server(),clients=json.loads(t))) if ok else s.out(500,{'msg':t})
+            ok,t=mt5('list','--json'); return s.out(200,dict(server=server(len(json.loads(t))),clients=json.loads(t))) if ok else s.out(500,{'msg':t})
         s.out(404,{'msg':'Not found.'})
     def do_POST(s):
         n=int(s.headers.get('Content-Length') or 0)
