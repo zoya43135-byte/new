@@ -13,9 +13,8 @@ def wait(n,T):
     return 'TIMEOUT'
 q=lambda n:sh(f'systemctl show -p CPUQuotaPerSecUSec --value mt5c@{n}')
 def add(n): T=time.time(); sh(f'echo testpass99 | sudo mt5 add {n} --password-stdin --nowait'); return T
-say('kernel',sh('uname -r'),'| ntsync:',sh('ls -l /dev/ntsync')); T=add('ali'); say('window after',wait('ali',T),'s | limit',q('ali')); add('sara'); time.sleep(70); say('idle',api('ali')['load'])
-g=sh('ls -d /sys/fs/cgroup/system.slice/*/mt5c@ali.service'); open('/tmp/burn.sh','w').write(f'echo $$ > {g}/cgroup.procs; for i in 1 2 3 4; do (while [ -e /tmp/burn ]; do :; done) & done; wait'); sh('touch /tmp/burn'); subprocess.Popen('sudo bash /tmp/burn.sh',shell=True)
-time.sleep(25); x=api('ali')['load']; say('ali with 4 busy loops:',x); say('sara meanwhile:',api('sara')['load']); T=time.time(); sh('sudo mt5 restart sara'); say('sara restarts while ali is busy:',wait('sara',T),'s'); b.save_screenshot('/tmp/l1.png'); b.save_screenshot('/tmp/l2.png')
-sh('rm /tmp/burn'); time.sleep(20); say('ali after:',api('ali')['load'],'| loops left:',sh('pgrep -fc burn.sh'))
-for n in('ali','sara'): sh(f'sudo mt5 remove {n} --yes')
-b.quit(); time.sleep(8); say('server idle:',sh("top -bn2 -d3 | grep Cpu | tail -1"))
+say('kernel',sh('uname -r'),'| ntsync:',sh('ls -l /dev/ntsync')); T=add('ali'); say('window after',wait('ali',T),'s | limit',q('ali')); time.sleep(25)
+pid=sh('pgrep -o -u mt5c1 wineserver'); say('ntsync inside client:',sh(f'sudo nsenter -t {pid} -m ls -l /dev/ntsync'),'| handles in use:',sh('for p in $(pgrep -u mt5c1); do sudo ls -l /proc/$p/fd 2>/dev/null; done | grep -c ntsync'))
+say('other devices hidden:',sh(f'sudo nsenter -t {pid} -m ls /dev | xargs'))
+for i in range(4): say('load',api('ali')['load']); time.sleep(20)
+say('MT5 process names:',sh('ps -u mt5c1 -o comm= | sort | uniq -c | xargs')); time.sleep(5); b.save_screenshot('/tmp/l1.png'); b.save_screenshot('/tmp/l2.png'); sh('sudo mt5 remove ali --yes'); b.quit()
