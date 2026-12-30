@@ -33,7 +33,7 @@ prepare) template;;
 add)
   [[ "$NAME" =~ ^[a-z][a-z0-9-]{1,19}$ ]] || die "Use a short name: small letters, digits or -, for example: mt5 add ali"
   case $NAME in panel|admin|www|mail) die "That name is reserved. Choose another one.";; esac
-  [ -z "$(num "$NAME")" ] || die "'$NAME' already exists. See: mt5 list"
+  [ -z "$(num "$NAME")" ] || die "A client called '$NAME' already exists. Choose another name."
   [ "$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)" -gt 600 ] || die "Not enough free RAM for another client (600 MB needed)."
   [ "$(df --output=avail -m /opt | tail -1)" -gt 5000 ] || die "Not enough free disk space for another client (5 GB needed)."
   template; N=1; while awk '{print $1}' $R/_clients 2>/dev/null | grep -qx $N; do N=$((N+1)); done; [ $N -lt 250 ] || die "This server is full."
