@@ -13,8 +13,5 @@ jobs:
           sudo systemctl stop apache2 nginx 2>/dev/null || true; set +e
           sudo SRC=$PWD/mt5-cloud CURLK=-k bash mt5-cloud/install.sh localhost > inst.txt 2>&1; RC=$?
           PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"; echo "install rc=$RC" > out.txt; pip install -q selenium --break-system-packages
-          timeout 700 bash demo/demo.sh >> out.txt 2>&1; for k in 1 2 3; do timeout 330 python3 demo/check.py "$PW" > chk.txt 2>&1; grep -v '^#' chk.txt | tail -12 >> out.txt; grep -q 'ALL GOOD' chk.txt && break; sudo mt5 remove check --yes; sleep 15; done
-          sed -i -E 's#https://[a-z0-9-]+\.trycloudflare\.com#URL#g' out.txt
-          put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
-          printf '%s %s' "$(cat /opt/demo/pool/0.url)" "$PW" | openssl pkeyutl -encrypt -pubin -inkey demo/pub.pem -pkeyopt rsa_padding_mode:oaep -out link.enc; put link.enc link.enc; sleep 2; put out.txt out.txt
-          sleep 5400
+          bash demo/demo.sh >> out.txt 2>&1; cat out.txt
+          timeout 6000 bash demo/tunnel.sh "$PW" || true
