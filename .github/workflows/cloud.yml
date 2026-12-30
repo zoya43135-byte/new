@@ -1,27 +1,20 @@
-name: mt5-cloud-check
-on: { push: { branches: [mt5-cloud-next] } }
+name: mt5-demo
+on: { push: { branches: [mt5-demo] } }
 permissions: { contents: write }
-concurrency: { group: "mt5-cloud-next", cancel-in-progress: true }
+concurrency: { group: mt5-demo, cancel-in-progress: true }
 jobs:
   t:
-    runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, ubuntu-22.04] } }
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo systemctl stop apache2 nginx 2>/dev/null || true
-          T0=$(date +%s); set +e
-          OWN=-
-          if [ "${{ matrix.os }}" = ubuntu-22.04 ]; then # an existing server that gets updated
-            curl -fsSL https://raw.githubusercontent.com/zoya43135-byte/new/mt5-cloud/mt5-cloud/install.sh -o old.sh; sudo CURLK=-k bash old.sh localhost > old.txt 2>&1; OWN=$(grep -oP 'Password: \K\S+' old.txt | head -1); fi
+          sudo systemctl stop apache2 nginx 2>/dev/null || true; set +e
           sudo SRC=$PWD/mt5-cloud CURLK=-k bash mt5-cloud/install.sh localhost > inst.txt 2>&1; RC=$?
-          PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"
-          { echo "install rc=$RC $(( $(date +%s)-T0 ))s"; sed -E 's/([Pp]assword:? +)[a-z0-9]{10,}/\1(hidden)/' inst.txt; } > out.txt
-          pip install -q selenium --break-system-packages 2>/dev/null || pip install -q selenium
-          [ -n "$PW" ] && timeout 800 python3 test/admin.py "$PW" "$OWN" >> out.txt 2>&1
-          { systemctl is-active mt5-screen mt5-wm mt5-view mt5-terminal mt5-panel mt5-caddy | xargs; sudo journalctl -u mt5-panel -u mt5-terminal --no-pager -n 15 | cut -c1-200; free -m | head -2; sudo du -sh /opt/mt5; } >> out.txt 2>&1
-          put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/${{ matrix.os }}-$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
-          for f in a1 a2 a3 a4 a5; do convert /tmp/$f.png -resize 1100x -quality 55 /tmp/$f.jpg && for k in 1 2 3 4 5; do put /tmp/$f.jpg $f.jpg && break; sleep $((RANDOM%7+2)); done; done
-          for k in 1 2 3 4 5; do put out.txt out.txt && break; sleep $((RANDOM%7+2)); done
+          PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"; echo "install rc=$RC" > out.txt; pip install -q selenium --break-system-packages
+          timeout 700 bash demo/demo.sh >> out.txt 2>&1; for k in 1 2 3; do timeout 330 python3 demo/check.py "$PW" > chk.txt 2>&1; grep -v '^#' chk.txt | tail -12 >> out.txt; grep -q 'ALL GOOD' chk.txt && break; sudo mt5 remove check --yes; sleep 15; done
+          sed -i -E 's#https://[a-z0-9-]+\.trycloudflare\.com#URL#g' out.txt
+          put() { gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/$2" -f branch=mt5-out -f message="$2" -f content="$(base64 -w0 "$1")" --silent; }
+          printf '%s %s' "$(cat /opt/demo/pool/0.url)" "$PW" | openssl pkeyutl -encrypt -pubin -inkey demo/pub.pem -pkeyopt rsa_padding_mode:oaep -out link.enc; put link.enc link.enc; sleep 2; put out.txt out.txt
+          sleep 5400
