@@ -11,7 +11,7 @@ def server(used):
     with lk: o=last.get('cpu',(0,0)); last['cpu']=(sum(v),v[3]+v[4])
     t=max(1,sum(v)-o[0]); free=d.f_bavail*d.f_frsize/1e9
     return dict(cores=os.cpu_count(),cpu=max(0,min(100,round(100*(1-(v[3]+v[4]-o[1])/t)))),ram=m['MemTotal']-m['MemAvailable'],ram_total=m['MemTotal'],disk=round((d.f_blocks-d.f_bfree)*d.f_frsize/1e9),disk_total=round(d.f_blocks*d.f_frsize/1e9),room=max(0,int(min((m['MemAvailable']-700)/400,free-5,os.cpu_count()*6-used))))
-hist={}; CORES=os.cpu_count()
+hist={}; CORES=os.cpu_count(); LIM=max(1,CORES*.75)
 def sampler(): # every 5 seconds: CPU time and RAM of each client, straight from the kernel; one hour is kept
     while True:
         seen=set()
@@ -25,12 +25,12 @@ def sampler(): # every 5 seconds: CPU time and RAM of each client, straight from
             h.append((time.monotonic(),u,r>>20,int(x)>>20 if x.isdigit() else 0))
         for n in set(hist)-seen: hist.pop(n,None)
         time.sleep(5)
-def load(n): # cpu = share of the whole server, core = share of the one core a client may use
+def load(n): # cpu = share of the whole server, used = cores in use, lim = cores a client may use, busy = % of that limit over 5 minutes
     h=list(hist.get(n,()))
     if len(h)<2: return None
     rate=lambda a,b:(b[1]-a[1])/1e4/max(.1,b[0]-a[0]); f=lambda v:round(v/CORES,1)
     av=rate(h[max(0,len(h)-61)],h[-1])
-    return dict(cpu=f(rate(h[max(0,len(h)-4)],h[-1])),avg=f(av),peak=f(max(rate(h[max(0,i-3)],h[i]) for i in range(min(30,len(h)-1),len(h)))),core=round(av) if len(h)>60 else 0,ram=h[-1][2],ram_max=h[-1][3])
+    return dict(cpu=f(rate(h[max(0,len(h)-4)],h[-1])),avg=f(av),peak=f(max(rate(h[max(0,i-3)],h[i]) for i in range(min(30,len(h)-1),len(h)))),used=round(rate(h[max(0,len(h)-4)],h[-1])/100,1),lim=round(LIM,1),busy=round(av/LIM) if len(h)>60 else 0,ram=h[-1][2],ram_max=h[-1][3])
 threading.Thread(target=sampler,daemon=True).start()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'

@@ -17,6 +17,6 @@ rm -f $S/ready; stop; miss=99
 while :; do
   [ -e $S/restart ] && { rm -f $S/restart $S/ready; stop; miss=99; }
   if up; then miss=0; fill 2>/dev/null; else miss=$((miss+1)); rm -f $S/ready; fi
-  if [ $miss -gt 12 ]; then (cd "$P" && wine terminal64.exe /portable >/dev/null 2>&1 &); miss=0; sleep 8 & wait $!; fi
+  if [ $miss -gt 12 ]; then (cd "$P" && nice -n 5 wine terminal64.exe /portable >/dev/null 2>&1 &); miss=0; sleep 8 & wait $!; fi
   sleep 1 & wait $!
 done
