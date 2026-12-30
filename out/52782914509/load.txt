@@ -1,0 +1,13 @@
+signed in True
+ali Creating 'ali'...
+created
+sara Creating 'sara'...
+created
+idle | system says 1.1% | panel {'avg': 19.7, 'core': 79, 'cpu': 1.1, 'peak': 25, 'ram': 275, 'ram_max': 1400} | sara 1 | server 4
+/sys/fs/cgroup/system.slice/system-mt5c.slice/mt5c@ali.service
+in client group: 21
+heavy | system says 25.0% | panel {'avg': 20.5, 'core': 82, 'cpu': 25, 'peak': 25, 'ram': 275, 'ram_max': 1400} | sara 1.2 | server 53
+heavy 5 min | system says 25.0% | panel {'avg': 25, 'core': 100, 'cpu': 25, 'peak': 25, 'ram': 275, 'ram_max': 1400} | sara 1.2 | server 54
+text: ali / http://127.0.0.1:9100/ali/ / Running / New password / Restart / Stop / Delete / CPU / 25% of server / Too busy: at 100% of its own limit (1 core) / RAM / 275 MB / 1.7% of server, limit 1400 MB / sara / http://127.0.0.1:9100/sara/ / Running / New password / Restart / Stop / Delete / CPU / 1.2% of server / 5 min average 1.2%, highest in the last hour 25% / RAM / 274 MB / 1.7% of server, limit 1400 MB
+sideways scroll -15
+sara stopped: [{'cpu_ns': 0, 'link': 'http://127.0.0.1:9100/sara/', 'load': None, 'made': 1798645487, 'name': 'sara', 'on': False, 'ram': 0, 'ready': False}]
