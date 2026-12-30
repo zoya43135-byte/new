@@ -1,6 +1,6 @@
 #!/bin/bash
 # MT5 Cloud installer for an empty Ubuntu 22.04/24.04 server. Usage: bash install.sh [your-domain]
-set -euo pipefail
+set -Eeuo pipefail
 SRC=${SRC:-https://raw.githubusercontent.com/zoya43135-byte/new/mt5-cloud/mt5-cloud}; LOG=/var/log/mt5-cloud-install.log
 say() { echo "[MT5 Cloud] $*"; }; die() { say "STOPPED: $*"; exit 1; }
 trap 'say "Something failed at line $LINENO. Last lines of $LOG:"; tail -n 15 $LOG' ERR
@@ -9,6 +9,12 @@ trap 'say "Something failed at line $LINENO. Last lines of $LOG:"; tail -n 15 $L
 [ "$(uname -m)" = x86_64 ] || die "this needs a normal 64-bit Intel/AMD server."
 systemctl is-active -q mt5-caddy 2>/dev/null || for p in 80 443; do [ -z "$(ss -Hltn "sport = :$p")" ] || die "port $p is already used by another program. Use an empty server."; done
 [ "$(df --output=avail -m / | tail -1)" -gt 8000 ] || die "8 GB of free disk space is needed."
+MT5URL=https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
+command -v curl >/dev/null || { apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq curl >/dev/null 2>&1; }
+if [ ! -f "/opt/mt5/wine/drive_c/Program Files/MetaTrader 5/terminal64.exe" ]; then
+  C=$(curl -sS --max-time 30 --retry 2 -r 0-1000 -o /dev/null -w '%{http_code}' "$MT5URL" 2>/dev/null || true)
+  [[ "$C" =~ ^20 ]] || die "MetaQuotes does not let this server download MetaTrader 5 (answer: ${C:-none}). Nothing was installed. This usually means the server's IP address is blocked by MetaQuotes: ask your provider for another IP, or use a server from another provider."
+fi
 : > $LOG; export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 APT="apt-get -y -qq -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3"
 say "1/5 Installing Wine and tools (3-6 minutes)..."
@@ -89,7 +95,7 @@ if [ ! -f "$T" ]; then
   cd /opt/mt5
   as env WINEDLLOVERRIDES="mscoree,mshtml=" timeout 180 wineboot -u >>$LOG 2>&1 || true; as timeout 60 wineserver -w || as wineserver -k || true
   as timeout 60 winecfg -v=win11 >>$LOG 2>&1 || true
-  as curl -fsSL -o /opt/mt5/mt5setup.exe https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
+  as curl -fsSL -o /opt/mt5/mt5setup.exe "$MT5URL"
   as nohup wine /opt/mt5/mt5setup.exe /auto >>$LOG 2>&1 &
   for i in $(seq 72); do [ -f "$T" ] && break; sleep 5; done; [ -f "$T" ] || die "MetaTrader 5 did not install. See $LOG."
   sleep 40; as wineserver -k || true; sleep 3
