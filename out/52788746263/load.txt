@@ -1,0 +1,8 @@
+kernel 7.0.0-1020-azure | ntsync: crw-rw-rw- 1 root root 10, 264 Dec 30 16:14 /dev/ntsync
+window after 11 s | limit 3s
+idle {'avg': 26.1, 'busy': 0, 'cpu': 20.4, 'lim': 3, 'peak': 20.4, 'ram': 274, 'ram_max': 1400, 'used': 0.8}
+ali with 4 busy loops: {'avg': 35.1, 'busy': 0, 'cpu': 75, 'lim': 3, 'peak': 75, 'ram': 275, 'ram_max': 1400, 'used': 3}
+sara meanwhile: {'avg': 22.5, 'busy': 0, 'cpu': 1.2, 'lim': 3, 'peak': 1.2, 'ram': 273, 'ram_max': 1400, 'used': 0}
+sara restarts while ali is busy: 11 s
+ali after: {'avg': 34.8, 'busy': 0, 'cpu': 1.2, 'lim': 3, 'peak': 1.2, 'ram': 273, 'ram_max': 1400, 'used': 0} | loops left: 1
+server idle: %Cpu(s):  0.2 us,  0.2 sy,  0.0 ni, 99.3 id,  0.3 wa,  0.0 hi,  0.0 si,  0.0 st
