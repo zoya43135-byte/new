@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Control panel for the server owner: makes and manages MT5 clients through the 'mt5' command
-import hashlib,hmac,http.server,json,os,re,secrets,subprocess,threading,time
+import collections,glob,hashlib,hmac,http.server,json,os,re,secrets,subprocess,threading,time
 A='/opt/mt5c/_admin'; HTML=open('/opt/mt5c/_app/admin.html',encoding='utf-8').read(); sessions={}; fails=[]; last={}; lk=threading.Lock()
 def mt5(*a,pw=None,t=170): 
     r=subprocess.run(['sudo','-n','/usr/local/sbin/mt5',*a],input=(pw+'\n') if pw else '',capture_output=True,text=True,timeout=t); return r.returncode==0,(r.stdout+r.stderr).strip()
@@ -11,6 +11,27 @@ def server(used):
     with lk: o=last.get('cpu',(0,0)); last['cpu']=(sum(v),v[3]+v[4])
     t=max(1,sum(v)-o[0]); free=d.f_bavail*d.f_frsize/1e9
     return dict(cores=os.cpu_count(),cpu=max(0,min(100,round(100*(1-(v[3]+v[4]-o[1])/t)))),ram=m['MemTotal']-m['MemAvailable'],ram_total=m['MemTotal'],disk=round((d.f_blocks-d.f_bfree)*d.f_frsize/1e9),disk_total=round(d.f_blocks*d.f_frsize/1e9),room=max(0,int(min((m['MemAvailable']-700)/400,free-5,os.cpu_count()*6-used))))
+hist={}; CORES=os.cpu_count()
+def sampler(): # every 5 seconds: CPU time and RAM of each client, straight from the kernel; one hour is kept
+    while True:
+        seen=set()
+        for d in glob.glob('/sys/fs/cgroup/system.slice/mt5c@*.service')+glob.glob('/sys/fs/cgroup/system.slice/*/mt5c@*.service'):
+            try:
+                n=d.split('mt5c@')[1][:-8]; rd=lambda f:dict(l.split() for l in open(d+'/'+f))
+                u=int(rd('cpu.stat')['usage_usec']); r=int(open(d+'/memory.current').read())-int(rd('memory.stat')['inactive_file']); x=open(d+'/memory.max').read().strip()
+            except (OSError,ValueError,KeyError): continue
+            seen.add(n); h=hist.setdefault(n,collections.deque(maxlen=720))
+            if h and u<h[-1][1]: h.clear()
+            h.append((time.monotonic(),u,r>>20,int(x)>>20 if x.isdigit() else 0))
+        for n in set(hist)-seen: hist.pop(n,None)
+        time.sleep(5)
+def load(n): # cpu = share of the whole server, core = share of the one core a client may use
+    h=list(hist.get(n,()))
+    if len(h)<2: return None
+    rate=lambda a,b:(b[1]-a[1])/1e4/max(.1,b[0]-a[0]); f=lambda v:round(v/CORES,1)
+    av=rate(h[max(0,len(h)-61)],h[-1])
+    return dict(cpu=f(rate(h[max(0,len(h)-4)],h[-1])),avg=f(av),peak=f(max(rate(h[max(0,i-3)],h[i]) for i in range(1,len(h)))),core=round(av),ram=h[-1][2],ram_max=h[-1][3])
+threading.Thread(target=sampler,daemon=True).start()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def log_message(s,*a): pass
@@ -24,7 +45,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if s.path=='/': return s.out(200,HTML,'text/html; charset=utf-8')
         if not s.tok(): return s.out(401,{'msg':'Sign in first.'})
         if s.path=='/api/list':
-            ok,t=mt5('list','--json'); return s.out(200,dict(server=server(len(json.loads(t))),clients=json.loads(t))) if ok else s.out(500,{'msg':t})
+            ok,t=mt5('list','--json')
+            if not ok: return s.out(500,{'msg':t})
+            c=json.loads(t); [x.update(load=load(x['name']) if x['on'] else None) for x in c]; return s.out(200,dict(server=server(len(c)),clients=c))
         s.out(404,{'msg':'Not found.'})
     def do_POST(s):
         n=int(s.headers.get('Content-Length') or 0)
