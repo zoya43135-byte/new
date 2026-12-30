@@ -7,7 +7,7 @@ trap 'say "Something failed at line $LINENO. Last lines of $LOG:"; tail -n 15 $L
 [ "$(id -u)" = 0 ] || die "run this as root."
 . /etc/os-release; [[ "$ID $VERSION_ID" =~ ^ubuntu\ (22.04|24.04)$ ]] || die "this needs Ubuntu 22.04 or 24.04."
 [ "$(uname -m)" = x86_64 ] || die "this needs a normal 64-bit Intel/AMD server."
-systemctl is-active -q mt5-caddy 2>/dev/null || for p in 80 443; do [ -z "$(ss -Hltn "sport = :$p")" ] || die "port $p is already used by another program. Use an empty server."; done
+[ -n "${TESTPORT:-}" ] || systemctl is-active -q mt5-caddy 2>/dev/null || for p in 80 443; do [ -z "$(ss -Hltn "sport = :$p")" ] || die "port $p is already used by another program. Use an empty server."; done
 [ "$(df --output=avail -m / | tail -1)" -gt 8000 ] || die "8 GB of free disk space is needed."
 MT5URL=https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe
 command -v curl >/dev/null || { apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq curl >/dev/null 2>&1; }
@@ -146,6 +146,7 @@ C
 [ -e $OWN ] || printf '{\n\tgrace_period 4s\n}\nimport /opt/mt5c/_web/*.caddy\n%s {\n\tredir https://panel.%s{uri}\n}\n' "$DOMAIN" "$DOMAIN" > /opt/mt5/app/Caddyfile
 unit caddy mt5-panel.service "/usr/local/bin/mt5-caddy run --config /opt/mt5/app/Caddyfile --adapter caddyfile" "AmbientCapabilities=CAP_NET_BIND_SERVICE"
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow 80/tcp >>$LOG; ufw allow 443/tcp >>$LOG; fi
+[ -z "${TESTPORT:-}" ] || sed -i "s/grace_period 4s/grace_period 4s\n\thttps_port $TESTPORT\n\thttp_port 8081/" /opt/mt5/app/Caddyfile
 systemctl daemon-reload; systemctl enable mt5-caddy mt5-admin >>$LOG 2>&1; systemctl restart mt5-admin
 if [ -e $OWN ]; then systemctl enable mt5-panel mt5-terminal >>$LOG 2>&1; systemctl restart mt5-panel mt5-terminal
 else systemctl disable --now mt5-panel mt5-terminal mt5-view mt5-wm mt5-screen >>$LOG 2>&1 || true; fi
