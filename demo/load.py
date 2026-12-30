@@ -13,11 +13,9 @@ def wait(n,T):
     return 'TIMEOUT'
 q=lambda n:sh(f'systemctl show -p CPUQuotaPerSecUSec --value mt5c@{n}')
 def add(n): T=time.time(); sh(f'echo testpass99 | sudo mt5 add {n} --password-stdin --nowait'); return T
-sh('sudo mt5 prepare'); T=add('slow'); sh('sudo systemctl set-property --runtime mt5c@slow CPUQuota=100%'); say('OLD limit',q('slow'),': MT5 window after',wait('slow',T),'s'); time.sleep(20)
-T=add('fast'); say('admin says before start:',api('fast')['ready'],'| limit',q('fast'))
-c=br(); c.get('http://localhost:9100/fast/'); time.sleep(2); c.find_element(By.ID,'lu').send_keys('fast'); c.find_element(By.ID,'lp').send_keys('testpass99'); c.find_element(By.CSS_SELECTOR,'#in button').click(); time.sleep(5); say('client sees starting message:',c.find_element(By.ID,'boot').is_displayed(),repr(c.find_element(By.ID,'boot').text)); c.save_screenshot('/tmp/l1.png')
-say('NEW limit: MT5 window after',wait('fast',T),'s'); time.sleep(6); say('message gone:',not c.find_element(By.ID,'boot').is_displayed()); c.save_screenshot('/tmp/l2.png')
-while time.time()-T<175: time.sleep(3)
-say('limit after 150 s:',q('fast')); T=time.time(); sh('sudo mt5 restart fast'); time.sleep(1); say('after restart ready:',api('fast')['ready'],'limit',q('fast')); say('restart: MT5 window after',wait('fast',T),'s'); say('load',api('fast')['load'],'status text',[r.text.split('\n')[2] for r in b.find_elements(By.CSS_SELECTOR,'.row')])
-for n in('slow','fast'): sh(f'sudo mt5 remove {n} --yes')
-b.quit(); c.quit()
+say('kernel',sh('uname -r'),'| ntsync:',sh('ls -l /dev/ntsync')); T=add('ali'); say('window after',wait('ali',T),'s | limit',q('ali')); add('sara'); time.sleep(70); say('idle',api('ali')['load'])
+g=sh('ls -d /sys/fs/cgroup/system.slice/*/mt5c@ali.service'); open('/tmp/burn.sh','w').write(f'echo $$ > {g}/cgroup.procs; for i in 1 2 3 4; do (while [ -e /tmp/burn ]; do :; done) & done; wait'); sh('touch /tmp/burn'); subprocess.Popen('sudo bash /tmp/burn.sh',shell=True)
+time.sleep(25); x=api('ali')['load']; say('ali with 4 busy loops:',x); say('sara meanwhile:',api('sara')['load']); T=time.time(); sh('sudo mt5 restart sara'); say('sara restarts while ali is busy:',wait('sara',T),'s'); b.save_screenshot('/tmp/l1.png'); b.save_screenshot('/tmp/l2.png')
+sh('rm /tmp/burn'); time.sleep(20); say('ali after:',api('ali')['load'],'| loops left:',sh('pgrep -fc burn.sh'))
+for n in('ali','sara'): sh(f'sudo mt5 remove {n} --yes')
+b.quit(); time.sleep(8); say('server idle:',sh("top -bn2 -d3 | grep Cpu | tail -1"))
