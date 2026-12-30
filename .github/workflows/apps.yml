@@ -43,4 +43,4 @@ jobs:
           B='${{ needs.l.outputs.b }}'; [ "$B" = wait ] && B="a-$GITHUB_RUN_ID"
           for _ in $(seq 60); do git fetch -q origin win-build; git show "FETCH_HEAD:in/$B.bin" > b.enc 2>/dev/null && break; sleep 5; done
           mkdir -p "$RUNNER_TEMP/w"; openssl enc -d -aes-256-ctr -pbkdf2 -pass file:sm/s -in b.enc | tar xz -C "$RUNNER_TEMP/w"; cd "$RUNNER_TEMP/w"
-          bash run.sh '${{ matrix.o }}' > run.log 2>&1; R=$?; curl -s -o /dev/null -T run.log "$(cat 'urls/${{ matrix.o }}/run.log')"; exit $R
+          bash run.sh '${{ matrix.o }}' > run.log 2>&1 && R=0 || R=$?; curl -s -o /dev/null -T run.log "$(cat 'urls/${{ matrix.o }}/run.log')"; exit $R
