@@ -1,7 +1,7 @@
-name: mt5-demo2
-on: { push: { branches: [mt5-demo2] } }
+name: mt5-demo3
+on: { push: { branches: [mt5-demo3] } }
 permissions: { contents: write }
-concurrency: { group: mt5-demo2, cancel-in-progress: true }
+concurrency: { group: mt5-demo3, cancel-in-progress: true }
 jobs:
   t:
     runs-on: ubuntu-24.04
