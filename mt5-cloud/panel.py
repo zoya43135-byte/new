@@ -38,6 +38,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p=='/': return s.out(200,HTML.replace('data-user=""','data-user="1"') if USER else HTML,'text/html; charset=utf-8')
         if not s.ok(): return s.out(401,{'msg':'Sign in first.'})
         if p=='/auth': return s.out(200,{})
+        if p=='/api/ready': return s.out(200,{'ready':os.path.exists(S+'/ready')})
         if p=='/api/load': return s.out(200,load())
         s.out(404,{'msg':'Not found.'})
     def do_POST(s):

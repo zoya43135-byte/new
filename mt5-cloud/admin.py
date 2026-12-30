@@ -30,7 +30,7 @@ def load(n): # cpu = share of the whole server, core = share of the one core a c
     if len(h)<2: return None
     rate=lambda a,b:(b[1]-a[1])/1e4/max(.1,b[0]-a[0]); f=lambda v:round(v/CORES,1)
     av=rate(h[max(0,len(h)-61)],h[-1])
-    return dict(cpu=f(rate(h[max(0,len(h)-4)],h[-1])),avg=f(av),peak=f(max(rate(h[max(0,i-3)],h[i]) for i in range(1,len(h)))),core=round(av) if len(h)>60 else 0,ram=h[-1][2],ram_max=h[-1][3])
+    return dict(cpu=f(rate(h[max(0,len(h)-4)],h[-1])),avg=f(av),peak=f(max(rate(h[max(0,i-3)],h[i]) for i in range(min(30,len(h)-1),len(h)))),core=round(av) if len(h)>60 else 0,ram=h[-1][2],ram_max=h[-1][3])
 threading.Thread(target=sampler,daemon=True).start()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
