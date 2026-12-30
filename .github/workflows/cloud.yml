@@ -1,7 +1,7 @@
-name: mt5-demo3
-on: { push: { branches: [mt5-demo3] } }
+name: mt5-demo
+on: { push: { branches: [mt5-demo] } }
 permissions: { contents: write }
-concurrency: { group: mt5-demo3, cancel-in-progress: true }
+concurrency: { group: mt5-demo, cancel-in-progress: true }
 jobs:
   t:
     runs-on: ubuntu-24.04
@@ -16,6 +16,4 @@ jobs:
           cat ports.txt inst.txt | sed -E "s/Password: .*/Password: (hidden)/"; PW=$(grep -oP 'Password: \K\S+' inst.txt | head -1); [ -n "$PW" ] && echo "::add-mask::$PW"; echo "install rc=$RC" > out.txt; pip install -q selenium --break-system-packages
           if [ $RC != 0 ]; then (tail -5 inst.txt; cat ports.txt) > f.txt; gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID/fail.txt" -f branch=mt5-out -f message=fail -f content="$(base64 -w0 f.txt)" --silent; exit 1; fi
           bash demo/demo.sh >> out.txt 2>&1; cat out.txt
-          timeout 900 python3 demo/load.py "$PW" > load.txt 2>&1; O="repos/$GITHUB_REPOSITORY/contents/out/$GITHUB_RUN_ID"
-          for f in load.txt /tmp/l1.png /tmp/l2.png; do for q in 1 2 3; do gh api -X PUT "$O/$(basename $f)" -f branch=mt5-out -f message=load -f content="$(base64 -w0 $f)" --silent && break; sleep 5; done; done
           timeout 8400 bash demo/tunnel.sh "$PW" || true
