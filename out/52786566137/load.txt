@@ -1,0 +1,9 @@
+OLD limit 1s : MT5 window after 11 s
+admin says before start: False | limit 3s
+client sees starting message: True 'Starting MT5\nThe first start takes about a minute. It opens here by itself.\n5 s'
+NEW limit: MT5 window after 12 s
+message gone: True
+limit after 150 s: 1s
+after restart ready: False limit 3s
+restart: MT5 window after 11 s
+load {'avg': 16, 'core': 0, 'cpu': 12.6, 'peak': 12.6, 'ram': 270, 'ram_max': 1400} status text ['Running', 'Starting MT5...']
