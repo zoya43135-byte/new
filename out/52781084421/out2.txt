@@ -1,0 +1,7 @@
+tunnel 2: made
+panel opens: 0
+client made: 2
+client has a public link: True
+client MT5 screen: 2
+deleted: TIMEOUT
+ALL GOOD
