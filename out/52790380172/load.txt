@@ -1,0 +1,9 @@
+kernel 7.0.0-1020-azure | ntsync: crw-rw-rw- 1 root root 10, 264 Dec 30 16:24 /dev/ntsync
+window after 11 s | limit 3s
+ntsync inside client: crw-rw-rw- 1 root root 10, 264 Dec 30 16:24 /dev/ntsync | handles in use: 0
+other devices hidden: char core fd full hugepages log mqueue ntsync null ptmx pts random shm stderr stdin stdout tty urandom zero
+load {'avg': 28.4, 'busy': 0, 'cpu': 26.9, 'lim': 3, 'parts': {'MT5 and bot': 102}, 'peak': 26.9, 'ram': 444, 'ram_max': 1400, 'used': 1.1}
+load {'avg': 27.7, 'busy': 0, 'cpu': 26.8, 'lim': 3, 'parts': {'MT5 and bot': 102}, 'peak': 26.8, 'ram': 447, 'ram_max': 1400, 'used': 1.1}
+load {'avg': 25.8, 'busy': 0, 'cpu': 19.1, 'lim': 3, 'parts': {}, 'peak': 19.1, 'ram': 275, 'ram_max': 1400, 'used': 0.8}
+load {'avg': 20.3, 'busy': 0, 'cpu': 1.2, 'lim': 3, 'parts': {}, 'peak': 1.2, 'ram': 274, 'ram_max': 1400, 'used': 0}
+MT5 process names: 1 Xtigervnc 4 bash 1 explorer.exe 1 main 1 openbox 1 plugplay.exe 1 python3 1 rpcss.exe 1 services.exe 1 start.exe 1 svchost.exe 1 tail 1 websockify 2 winedevice.exe 1 wineserver 1 xdotool
