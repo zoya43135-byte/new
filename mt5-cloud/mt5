@@ -9,9 +9,6 @@ base() { cat $R/_domain; }
 setpw() { [ -n "${PWIN:-}" ] && PW=$PWIN || PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(12)))"); printf %s "$PW" | python3 -c "import hashlib,secrets,sys;s=secrets.token_bytes(16);print(s.hex(),hashlib.scrypt(sys.stdin.buffer.read(),salt=s,n=16384,r=8,p=1).hex())" > "$R/$1/state/panel.hash"; chown "mt5c$2:" "$R/$1/state/panel.hash"; chmod 600 "$R/$1/state/panel.hash"; }
 web() { # in the background: a reload waits for open requests, and the control panel's own request is one of them
   setsid bash -c 'sleep 1; /usr/local/bin/mt5-caddy reload --config /opt/mt5/app/Caddyfile --adapter caddyfile || systemctl restart mt5-caddy' >/dev/null 2>&1 </dev/null 9>&- & }
-boost() { # the first start is heavy: more CPU for 150 seconds, then the normal limit of 1 core again
-  systemctl set-property --runtime "mt5c@$1" CPUQuota=300% || return 0
-  systemd-run -q --collect --on-active=150 systemctl set-property --runtime "mt5c@$1" CPUQuota=100% >/dev/null 2>&1 9>&- || systemctl set-property --runtime "mt5c@$1" CPUQuota=100%; }
 template() { # a clean MT5 with nobody's account, bots, charts or history in it
   [ -e $R/_template/.done ] && return 0; echo "Preparing a clean MT5 (first time only)..."
   S=/opt/mt5/wine; T=$R/_template; rm -rf $T; mkdir -p "$T/$P/Config" $T/drive_c/users
@@ -57,7 +54,7 @@ NetworkNamespacePath=/run/netns/mt5c$N
 BindReadOnlyPaths=$R/_app/resolv.conf:$RC
 C
   sed "s/@HOST@/$NAME.$(base)/; s/@IP@/10.77.$N.2/g" $R/_app/client.caddy > $R/_web/$NAME.caddy
-  systemctl daemon-reload; systemctl enable -q mt5c-net@$N mt5c@$NAME; systemctl restart mt5c-net@$N; systemctl restart mt5c@$NAME; boost $NAME; web
+  systemctl daemon-reload; systemctl enable -q mt5c-net@$N mt5c@$NAME; systemctl restart mt5c-net@$N; systemctl restart mt5c@$NAME; web
   [[ "$OPT" = *" --nowait "* ]] && { echo created; exit 0; }
   for i in $(seq 40); do curl -fsS ${CURLK:-} -o /dev/null --max-time 6 "https://$NAME.$(base)/" 2>/dev/null && OK=1 && break; sleep 3; done
   echo; [ -n "${OK:-}" ] && echo "READY. Send this to the client:" || echo "Created, but the link does not open yet. Wait 2 minutes and try it."
@@ -75,8 +72,8 @@ print(json.dumps([dict(name=r[0],on=r[1] in('active','activating'),ready=r[5]=='
   echo; free -m | awk '/Mem/{print "Server RAM: "$2-$7" of "$2" MB used"}'; df -h /opt | awk 'NR==2{print "Server disk: "$3" of "$2" used"}';;
 password) need "$NAME"; setpw "$NAME" $N; systemctl restart mt5c@$NAME; echo "New password for '$NAME': $PW";;
 stop) need "$NAME"; systemctl disable -q --now mt5c@$NAME; echo "'$NAME' is stopped. The bot is off; open trades stay open at the broker.";;
-start) need "$NAME"; systemctl enable -q --now mt5c@$NAME; boost $NAME; echo "'$NAME' is running.";;
-restart) need "$NAME"; systemctl restart mt5c@$NAME; boost $NAME; echo "'$NAME' was restarted.";;
+start) need "$NAME"; systemctl enable -q --now mt5c@$NAME; echo "'$NAME' is running.";;
+restart) need "$NAME"; systemctl restart mt5c@$NAME; echo "'$NAME' was restarted.";;
 remove) need "$NAME"; echo "This deletes the MT5, bots and settings of '$NAME' for good. Open trades stay open at the broker."; if [[ "$OPT" = *" --yes "* ]]; then A=$NAME; else read -rp "Type the name to confirm: " A; fi; [ "$A" = "$NAME" ] || die "Nothing was deleted."
   systemctl disable -q --now mt5c@$NAME mt5c-net@$N || true; ip netns del mt5c$N 2>/dev/null || true; ip link del vmt5c$N 2>/dev/null || true
   rm -rf "${R:?}/$NAME" $R/_web/$NAME.caddy $R/_env/$NAME /etc/systemd/system/mt5c@$NAME.service.d; sed -i "/^$N $NAME\$/d" $R/_clients; userdel mt5c$N 2>/dev/null || true; systemctl daemon-reload; web; echo "'$NAME' was deleted.";;

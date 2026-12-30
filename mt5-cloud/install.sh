@@ -54,7 +54,8 @@ KillMode=mixed
 TimeoutStopSec=60
 MemoryHigh=1000M
 MemoryMax=1400M
-CPUQuota=100%
+CPUWeight=100
+CPUQuota=@Q@%
 TasksMax=500
 NoNewPrivileges=yes
 PrivateTmp=yes
@@ -71,6 +72,10 @@ BindReadOnlyPaths=/opt/mt5c/_app:/opt/mt5/app
 [Install]
 WantedBy=multi-user.target
 C
+# a client may use the server's idle CPU; when the server is busy all clients get an equal share, and a quarter stays free for the panel
+Q=$(( $(nproc)*75 )); [ $Q -ge 100 ] || Q=100; sed -i "s/@Q@/$Q/" /etc/systemd/system/mt5c@.service
+# newer kernels have a faster way for Windows programs to wait for each other
+if modprobe ntsync 2>/dev/null; then echo ntsync > /etc/modules-load.d/ntsync.conf; echo 'KERNEL=="ntsync", MODE="0666"' > /etc/udev/rules.d/70-ntsync.rules; chmod 666 /dev/ntsync 2>/dev/null || true; fi
 OWN=/opt/mt5/state/own; [ ! -s /opt/mt5/state/panel.hash ] || [ -e /opt/mt5c/_admin/fresh ] || touch $OWN
 if [ -s /opt/mt5/state/panel.hash ]; then PW="(same as before)"; else
 PW=$(python3 -c "import secrets;print(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(14)))")
