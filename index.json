@@ -1,1 +1,9 @@
-[]
+[
+ {
+  "slug": "install-windows-server-2022-on-a-vps",
+  "app": "2022",
+  "date": "2027-01-01",
+  "title": "How to install Windows Server 2022 on a VPS",
+  "desc": "Turn a Linux VPS into a Windows Server 2022 desktop: install, connect from any device, update, add users, protect it and restart the 180-day trial. With pictures."
+ }
+]
