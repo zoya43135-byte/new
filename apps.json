@@ -1,1 +1,1 @@
-{"o": ["wireguard-u24-o", "wireguard-d12-s", "chatwoot-u24-s", "homeassistant-u22-o", "azuracast-u24-s", "prestashop-u24-o", "opencart-d12-o", "moodle-u22-o", "erpnext-u24-s", "gitlab-u24-x", "zabbix-d12-o", "onepanel-u24-n", "fastpanel-u24-n", "ispconfig-u24-p", "webmin-d13-n", "easypanel-u24-n", "cloudron-u24-p", "casaos-u24-s", "proxmox-d13-y"], "r": "53054673914", "b": "x0101044053"}
+{"o": ["ubuntu26-u24-n", "debian13-u24-n", "alma9-u24-n", "rocky10-u24-n", "fedora-u22-n", "alpine-d12-n", "kali-d12-n"], "r": "53054673914", "b": "x0101044313"}
