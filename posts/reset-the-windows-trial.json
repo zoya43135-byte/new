@@ -1,0 +1,151 @@
+{
+ "blocks": [
+  {
+   "p": "The Windows versions you install here are Microsoft evaluation versions. When the trial is about to end, you can restart it with a few commands. Your files, programs and settings stay. It takes about five minutes and one restart."
+  },
+  {
+   "h2": "How many resets you have"
+  },
+  {
+   "table": [
+    [
+     "Version",
+     "Each trial",
+     "Resets",
+     "Longest total"
+    ],
+    [
+     "Windows Server 2022, 2019, 2016",
+     "180 days",
+     "6",
+     "About 3 and a half years"
+    ],
+    [
+     "Windows Server 2012 R2",
+     "180 days",
+     "5",
+     "About 3 years"
+    ],
+    [
+     "Windows Server 2025",
+     "180 days",
+     "1",
+     "About 1 year"
+    ],
+    [
+     "Windows 10 and 11",
+     "90 days",
+     "2",
+     "About 9 months"
+    ]
+   ]
+  },
+  {
+   "p": "A reset starts a new trial from that day. It does not add to the days you still have, so do it in the last week."
+  },
+  {
+   "h2": "Check the trial"
+  },
+  {
+   "p": "Press the Windows key and R together, type this and press Enter:"
+  },
+  {
+   "cmd": "slmgr.vbs /xpr"
+  },
+  {
+   "img": "wintrial-date",
+   "alt": "A small window with the end date of the trial",
+   "marks": [
+    "The trial ends on this date."
+   ]
+  },
+  {
+   "p": "To see how many resets are left, do the same with:"
+  },
+  {
+   "cmd": "slmgr.vbs /dlv"
+  },
+  {
+   "img": "wintrial-resets",
+   "alt": "The licence window with the days and resets left",
+   "marks": [
+    "The time left in this trial.",
+    "The number of resets left. If it is 0, the trial cannot be restarted again."
+   ]
+  },
+  {
+   "h2": "Reset the trial"
+  },
+  {
+   "h3": "1. Open PowerShell as administrator"
+  },
+  {
+   "p": "Click **Start**, type `powershell`, right click **Windows PowerShell** and choose **Run as administrator**."
+  },
+  {
+   "h3": "2. Run the reset"
+  },
+  {
+   "cmd": "slmgr /rearm"
+  },
+  {
+   "p": "Wait until a window says that the command completed successfully, then press **OK**."
+  },
+  {
+   "h3": "3. Restart Windows"
+  },
+  {
+   "p": "Save your work first. Remote Desktop closes. Connect again after two or three minutes."
+  },
+  {
+   "cmd": "Restart-Computer"
+  },
+  {
+   "h3": "4. Activate the new trial"
+  },
+  {
+   "p": "Open PowerShell as administrator again. The server must be connected to the internet."
+  },
+  {
+   "cmd": "slmgr /ato"
+  },
+  {
+   "p": "Do not skip this step. Without it, some servers give you only 10 days."
+  },
+  {
+   "h3": "5. Check the new date"
+  },
+  {
+   "p": "Run `slmgr.vbs /xpr` again. The new end date is 180 days away, or 90 days on Windows 10 and 11."
+  },
+  {
+   "h2": "When no resets are left"
+  },
+  {
+   "p": "After the last trial ends, Windows shuts down about every hour. Your files stay on the disk, so copy them in time. For Windows Server, you can buy a licence and [change the evaluation to the full version](https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-conversion-options) without a new install. Windows 10 and 11 need a fresh install of the full version."
+  },
+  {
+   "h2": "If something goes wrong"
+  },
+  {
+   "faq": [
+    [
+     "The trial has already ended. Can I still reset it?",
+     "Yes, if you have a reset left. Sign in and start with step 1 at once, because Windows may shut down after about an hour."
+    ],
+    [
+     "It says that the maximum number of rearms is exceeded",
+     "All resets are used. You need a licence, or a new install, which erases the disk."
+    ],
+    [
+     "The date did not change",
+     "Make sure that you restarted Windows after `slmgr /rearm`, then run `slmgr /ato` with the internet connected."
+    ],
+    [
+     "Access is denied",
+     "PowerShell was opened without administrator rights. Close it and choose **Run as administrator**."
+    ]
+   ]
+  }
+ ]
+}

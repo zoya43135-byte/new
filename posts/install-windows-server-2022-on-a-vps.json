@@ -1,48 +1,35 @@
 {
  "blocks": [
   {
-   "p": "Windows Server 2022 turns a normal Linux VPS into a Windows computer that stays on day and night. You open its desktop from your own computer or phone with Remote Desktop. This guide starts with an empty VPS and ends with a server that is updated, has your own password and is ready for work."
-  },
-  {
-   "p": "People use it to:"
-  },
-  {
-   "ul": [
-    "**Run a program that must never stop**, such as MetaTrader with a trading robot, an accounting program or a bot. It keeps running when your own computer is off.",
-    "**Give a team one shared desktop.** Everybody opens the same files and programs from home or the office.",
-    "**Host Windows software**, such as an ASP.NET website on IIS or a Microsoft SQL Server database."
-   ]
+   "p": "This guide turns a Linux VPS into a Windows Server 2022 desktop that stays on day and night. You open it from your computer or phone with Remote Desktop. People use it for trading programs, bots, office software and Windows websites."
   },
   {
    "h2": "Before you start"
   },
   {
    "ul": [
-    "A VPS with Ubuntu or Debian, at least 2 GB of memory and 20 GB of disk. 4 GB of memory is much more comfortable.",
-    "It must be a KVM VPS that starts with BIOS, not UEFI. Your provider can tell you.",
-    "The IP address and root password. Your provider sends them by email or shows them in its panel."
+    "A KVM VPS with Ubuntu or Debian that starts with BIOS, not UEFI. Your provider can tell you.",
+    "At least 2 GB of memory and 20 GB of disk. 4 GB of memory is better.",
+    "The IP address and root password from your provider."
    ]
   },
   {
-   "note": "**The whole disk is erased.** Copy everything you need from the VPS to another place first. It cannot be brought back later."
+   "note": "**The whole disk is erased.** Copy everything you need to another place first. It cannot be brought back."
   },
   {
-   "p": "The licence: this is Microsoft's evaluation version. It has all the features and runs for 180 days. You can restart the trial 6 times. For long-term business use, buy a licence from Microsoft or a reseller."
-  },
-  {
-   "h2": "Install Windows"
+   "h2": "Install Windows Server 2022"
   },
   {
    "h3": "1. Choose the version"
   },
   {
-   "p": "Sign in here, open [New install](/panel/new?os=2022) and choose Windows Server 2022."
+   "p": "Sign in here and open [New install](/panel/new?os=2022)."
   },
   {
    "img": "win2022-pick",
    "alt": "The list of Windows versions with Windows Server 2022 chosen",
    "marks": [
-    "Choose **Windows Server 2022**. Under the list you see what the VPS needs."
+    "Choose **Windows Server 2022**."
    ]
   },
   {
@@ -52,210 +39,72 @@
    "img": "win2022-vps",
    "alt": "The form with the IP address and SSH password filled in",
    "marks": [
-    "Type the IP address of your VPS.",
-    "Type the root password. We use it once to start the install and do not save it."
+    "The IP address of your VPS.",
+    "The root password. It is used once to start the install and is not saved."
    ]
   },
   {
-   "p": "You can also set your own Windows username, password and port in the box above this one. If you leave it closed, you get the user Administrator with a strong random password."
+   "p": "In the box above this one you can set your own Windows username, password and port. If you skip it, you get the user Administrator with a strong random password."
   },
   {
-   "h3": "3. Confirm and start"
+   "h3": "3. Start the install"
   },
   {
    "img": "win2022-go",
    "alt": "The confirmation box and the Install Windows button",
    "marks": [
-    "Tick the box when you are sure that nothing on the VPS is needed.",
+    "Tick this box to confirm that the disk can be erased.",
     "Press **Install Windows**."
    ]
   },
   {
-   "p": "The page shows the progress live. The install takes about 15 minutes on a small VPS. You can close the page, it continues by itself. If you do not want to enter the root password, choose **Give me a command** and paste that one line into the SSH window of the VPS."
+   "p": "It takes about 15 minutes on a small VPS. You can close the page, the install continues. If you do not want to enter the root password, choose **Give me a command** and paste that one line into your VPS."
   },
   {
-   "h3": "4. Get your login"
+   "h3": "4. Copy your login"
   },
   {
    "img": "win2022-ready",
    "alt": "The finished install with the address, username and password",
    "marks": [
-    "The address of your Windows server.",
+    "The address of your server.",
     "The username.",
-    "Press **Show** or **Copy** to get the password.",
-    "Press **Download Remote Desktop file** to open the connection with a double click."
+    "**Show** displays the password. You can also press **Copy**.",
+    "This file opens Remote Desktop with a double click."
    ]
   },
   {
    "h2": "Connect with Remote Desktop"
   },
   {
-   "table": [
-    [
-     "Your device",
-     "What to do"
-    ],
-    [
-     "Windows",
-     "Press the Windows key, type `mstsc` and press Enter. Paste the address, press **Connect**, then enter the username and password."
-    ],
-    [
-     "Mac, iPhone, iPad",
-     "Install **Windows App** by Microsoft from the App Store. Add a PC with the address, then the username and password."
-    ],
-    [
-     "Android",
-     "Install **Windows App** by Microsoft from the Play Store and add a PC in the same way."
-    ],
-    [
-     "Linux",
-     "Install Remmina, choose RDP and enter the same details."
-    ]
+   "ul": [
+    "**Windows:** open the downloaded file, or search for `mstsc`, paste the address and press **Connect**.",
+    "**Mac, iPhone, iPad, Android:** install **Windows App** by Microsoft and add a PC with the address.",
+    "**Linux:** use Remmina with RDP."
    ]
   },
   {
-   "p": "The first time, a warning says that the identity of the remote computer cannot be verified. This is normal for a new server. Check that the IP address is yours, then continue."
+   "p": "A warning about the identity of the computer is normal on a new server. If the connection closes in the first minutes, wait five minutes and connect again."
   },
   {
-   "p": "If the connection closes in the first few minutes, wait five minutes and connect again. Windows is still finishing its first start."
+   "h2": "Your Windows is ready"
   },
   {
-   "img": "win2022-first",
-   "alt": "The first screen after signing in, with two messages",
-   "marks": [
-    "Press **No**. A VPS is on a public network, so other computers should not discover it.",
-    "Tick this so the message does not come back.",
-    "Close the message."
-   ]
-  },
-  {
-   "h2": "Set up the server"
-  },
-  {
-   "h3": "1. Look around the desktop"
-  },
-  {
-   "p": "Server Manager opens by itself. Close or minimise it to see the desktop."
+   "p": "This is the original Windows Server 2022 from Microsoft. If you want, you can update it in **Settings** like any other Windows."
   },
   {
    "img": "win2022-desktop",
    "alt": "The Windows Server 2022 desktop",
    "marks": [
-    "Double click **Install Chrome** if you want Google Chrome. Microsoft Edge is already on the taskbar.",
-    "The licence and the length of the trial."
+    "Optional: if you want Google Chrome, double click **Install Chrome**. The setup file is already there.",
+    "Your Windows version and the length of the trial."
    ]
   },
   {
-   "h3": "2. Set the time zone"
+   "h2": "Check the trial"
   },
   {
-   "p": "Right click the clock, choose **Adjust date/time** and pick your time zone. Scheduled tasks and trading programs depend on it."
-  },
-  {
-   "img": "win2022-time",
-   "alt": "The date and time settings",
-   "marks": [
-    "Choose your time zone from this list."
-   ]
-  },
-  {
-   "h3": "3. Install the updates"
-  },
-  {
-   "p": "Open **Start**, **Settings**, **Update & Security**. The first round can take 30 minutes or more, and Windows restarts at the end."
-  },
-  {
-   "img": "win2022-update",
-   "alt": "Windows Update with updates that wait to be installed",
-   "marks": [
-    "Press **Install now**.",
-    "Set your working hours here, so Windows does not restart while you are using it."
-   ]
-  },
-  {
-   "h2": "Add what you need"
-  },
-  {
-   "p": "Normal programs install as on any Windows computer: download them in the browser and run the installer. Parts of Windows itself, such as the IIS web server, are added in Server Manager."
-  },
-  {
-   "img": "win2022-manager",
-   "alt": "The Server Manager dashboard",
-   "marks": [
-    "**Local Server** shows the computer name, the firewall and the network settings.",
-    "Press **Add roles and features** to add a part of Windows."
-   ]
-  },
-  {
-   "p": "For a website with IIS, follow the wizard like this:"
-  },
-  {
-   "img": "win2022-roles",
-   "alt": "The Add Roles and Features wizard",
-   "marks": [
-    "Press **Next** until you reach **Server Roles**."
-   ]
-  },
-  {
-   "ol": [
-    "In **Server Roles**, tick **Web Server (IIS)** and press **Add Features** in the small window.",
-    "Press **Next** until the last page, then **Install**.",
-    "Open `http://localhost` in the browser of the server. The IIS welcome page shows that it works.",
-    "Your website files go in `C:\\inetpub\\wwwroot`."
-   ]
-  },
-  {
-   "p": "To open the website from outside, also allow port 80 in the firewall of your VPS provider."
-  },
-  {
-   "h2": "Keep it safe"
-  },
-  {
-   "h3": "Change the password"
-  },
-  {
-   "p": "Open **Settings**, **Accounts**, **Sign-in options**. Use at least 12 characters and do not use this password anywhere else. After this, the password in your panel here is the old one."
-  },
-  {
-   "img": "win2022-password",
-   "alt": "The sign-in options in Windows Settings",
-   "marks": [
-    "Click **Password**, then **Change**."
-   ]
-  },
-  {
-   "h3": "Add another person"
-  },
-  {
-   "p": "Do not share the Administrator login. Press the Windows key and R together, type `control userpasswords2` and press Enter."
-  },
-  {
-   "img": "win2022-users",
-   "alt": "The User Accounts window",
-   "marks": [
-    "Press **Add** to create a user with a name and password."
-   ]
-  },
-  {
-   "p": "A normal user also needs permission for Remote Desktop. Open PowerShell as administrator and run this with the name of the user:"
-  },
-  {
-   "cmd": "Add-LocalGroupMember -Group \"Remote Desktop Users\" -Member \"username\""
-  },
-  {
-   "p": "Two people can be connected at the same time. For more, Microsoft requires the Remote Desktop Services role and paid client licences."
-  },
-  {
-   "h3": "Make a backup"
-  },
-  {
-   "p": "The simplest full backup is a snapshot in the panel of your VPS provider. Take one after the setup and one before big changes. Keep a second copy of important files outside the VPS."
-  },
-  {
-   "h2": "The 180-day trial"
-  },
-  {
-   "p": "To see the end date, press the Windows key and R together, type `slmgr.vbs /xpr` and press Enter."
+   "p": "This is Microsoft's evaluation version. It has all the features and runs for 180 days. To see the end date, press the Windows key and R together, type `slmgr.vbs /xpr` and press Enter."
   },
   {
    "img": "win2022-trial",
@@ -265,18 +114,7 @@
    ]
   },
   {
-   "p": "A few days before that date, restart the trial. Your files and programs stay."
-  },
-  {
-   "ol": [
-    "Open PowerShell with **Run as administrator** and run `slmgr /rearm`.",
-    "Wait for the message, then restart Windows.",
-    "After the restart, run `slmgr /ato`. The server must be connected to the internet.",
-    "Run `slmgr.vbs /dlv` to check the days left and the number of resets that remain."
-   ]
-  },
-  {
-   "p": "With all 6 resets the trial lasts about three and a half years. When you buy a licence, Microsoft explains [how to change the evaluation version to the full version](https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-conversion-options) without a new install."
+   "p": "When it is about to end, you can restart it 6 times. That gives about three and a half years in total. Your files and programs stay. Follow [How to reset the Windows trial](/blog/reset-the-windows-trial). To use Windows after that, buy a licence from Microsoft or a reseller."
   },
   {
    "h2": "If something goes wrong"
@@ -285,27 +123,23 @@
    "faq": [
     [
      "Remote Desktop cannot connect",
-     "Wait until the page here says Ready. Then allow TCP port 3389, or the port you chose, in the firewall of your VPS provider. Many providers have a firewall in their own panel."
+     "Wait until the page here says **Ready**. Then allow TCP port 3389, or the port you chose, in the firewall of your VPS provider."
     ],
     [
-     "It says that the password is wrong",
-     "Copy the password with the **Copy** button instead of typing it. On some devices the username must be `.\\Administrator`, with the dot and the backslash."
+     "The password is refused",
+     "Use the **Copy** button instead of typing. On some devices the username must be `.\\Administrator`."
     ],
     [
      "The install stopped at the start",
      "The page shows the reason. The most common ones are a wrong root password, a VPS that starts with UEFI, or less than 20 GB of disk. Correct it and start again."
     ],
     [
-     "I closed Remote Desktop. Do my programs stop?",
-     "No. If you only close the window, your programs keep running. They stop when you choose **Sign out** or restart the server."
-    ],
-    [
-     "How do I copy files to the server?",
-     "Copy a file on your computer and paste it on the desktop of the server. For big files, open the Remote Desktop program, choose **Show Options**, **Local Resources**, **More** and tick your drive. It then appears in File Explorer on the server."
+     "Do my programs stop when I close Remote Desktop?",
+     "No. They keep running until you choose **Sign out** or restart the server."
     ],
     [
      "Can I go back to Linux?",
-     "Yes. Reinstall the VPS with Ubuntu or Debian in the panel of your provider. This erases Windows."
+     "Yes. Reinstall Ubuntu or Debian in the panel of your provider. This erases Windows."
     ]
    ]
   }

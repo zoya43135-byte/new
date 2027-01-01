@@ -4,13 +4,20 @@
   "app": "2022",
   "date": "2027-01-01",
   "title": "How to install Windows Server 2022 on a VPS",
-  "desc": "Turn a Linux VPS into a Windows Server 2022 desktop: install, connect from any device, update, add users, protect it and restart the 180-day trial. With pictures."
+  "desc": "Turn a Linux VPS into a Windows Server 2022 desktop: install it, connect from any device and check the trial. With pictures."
  },
  {
   "slug": "install-windows-server-2025-on-a-vps",
   "app": "2025",
   "date": "2027-01-02",
   "title": "How to install Windows Server 2025 on a VPS",
-  "desc": "Install Windows Server 2025 on a Linux VPS, check that your processor supports it, add programs with WinGet and put a first website online. With pictures."
+  "desc": "Turn a Linux VPS into a Windows Server 2025 desktop: check your processor, install it, connect from any device and check the trial. With pictures."
+ },
+ {
+  "slug": "reset-the-windows-trial",
+  "app": "windows",
+  "date": "2027-01-01",
+  "title": "How to reset the Windows trial",
+  "desc": "See how many days and resets you have left, and restart the Microsoft evaluation trial without losing files. For Windows Server, Windows 10 and Windows 11."
  }
 ]
