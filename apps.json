@@ -1,1 +1,1 @@
-{"o": ["jitsi-u24-s", "jitsi-d12-s", "ispconfig-u24-p", "mageos-u24-x", "virtualizor-u24-y", "proxmox-d13-y", "ubuntu22-u24-n", "debian12-u24-n", "alma10-u24-n", "rocky9-u24-n", "centos10-u24-n", "alma9-u22-n", "rocky10-d12-n", "alpine-u24-n"], "r": "53054673914", "b": "x0101051021"}
+{"o": ["jitsi-u24-s", "jitsi-d12-s", "mageos-u24-x", "virtualizor-u22-y", "alma9-u24-n", "alma10-u24-n", "rocky9-d12-n", "rocky10-u24-n", "centos10-u24-n", "alpine-u24-n", "supabase-u24-x", "cloudron-u24-p", "proxmox-d13-y"], "r": "53054673914", "b": "x0101052816"}
