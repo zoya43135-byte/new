@@ -1,7 +1,7 @@
 {
  "blocks": [
   {
-   "p": "The Windows versions you install here are Microsoft evaluation versions. When the trial is about to end, you can restart it with a few commands. Your files, programs and settings stay. It takes about five minutes and one restart."
+   "p": "The Windows versions you install here are Microsoft evaluation versions. They work for 180 days, or 90 days on Windows 10 and 11. When the trial is about to end, you can start it again. Your files, programs and settings stay. This guide shows every click. It takes about ten minutes and one restart."
   },
   {
    "h2": "How many resets you have"
@@ -44,13 +44,75 @@
    "p": "A reset starts a new trial from that day. It does not add to the days you still have, so do it in the last week."
   },
   {
-   "h2": "Check the trial"
+   "h2": "Part 1: Open PowerShell"
   },
   {
-   "p": "Press the Windows key and R together, type this and press Enter:"
+   "p": "PowerShell is a window where you type a command and Windows carries it out. It is already in your Windows, you do not install anything. First connect to your server with Remote Desktop, then do this on the desktop of the server:"
   },
   {
-   "cmd": "slmgr.vbs /xpr"
+   "ol": [
+    "Move the mouse to the Windows icon in the bottom left corner of the screen and click it with the **right** mouse button. On Windows Server 2025 and Windows 11 the icon can be in the middle of the bar.",
+    "A menu opens. Click **Windows PowerShell (Admin)** with the left mouse button.",
+    "If Windows asks whether you want to allow this app to make changes, click **Yes**."
+   ]
+  },
+  {
+   "img": "winsteps-menu",
+   "alt": "The menu that opens with a right click on the Windows icon",
+   "marks": [
+    "Right click the Windows icon.",
+    "Click **Windows PowerShell (Admin)**."
+   ]
+  },
+  {
+   "p": "The name in the menu depends on your Windows. All of them work for this guide:"
+  },
+  {
+   "table": [
+    [
+     "Your Windows",
+     "Click this in the menu"
+    ],
+    [
+     "Windows Server 2022, 2019, Windows 10",
+     "Windows PowerShell (Admin)"
+    ],
+    [
+     "Windows Server 2025, Windows 11",
+     "Terminal (Admin)"
+    ],
+    [
+     "Windows Server 2016, 2012 R2",
+     "Command Prompt (Admin)"
+    ]
+   ]
+  },
+  {
+   "p": "A dark window opens. Wait until you see a line that ends with `>`. That is where you type."
+  },
+  {
+   "h2": "Part 2: See when your trial ends"
+  },
+  {
+   "ol": [
+    "Click once inside the dark window.",
+    "Type the command below. You can also copy it here and click the **right** mouse button inside the window to paste it.",
+    "Press **Enter** on your keyboard."
+   ]
+  },
+  {
+   "cmd": "slmgr /xpr"
+  },
+  {
+   "img": "winsteps-check",
+   "alt": "The PowerShell window with the command typed in",
+   "marks": [
+    "The title must start with **Administrator**.",
+    "Your command appears here. Press **Enter**."
+   ]
+  },
+  {
+   "p": "Wait a few seconds. A small window opens and shows the date:"
   },
   {
    "img": "wintrial-date",
@@ -60,63 +122,117 @@
    ]
   },
   {
-   "p": "To see how many resets are left, do the same with:"
+   "p": "Click **OK** to close it. To see how many resets you have left, type this in the same dark window and press **Enter**:"
   },
   {
-   "cmd": "slmgr.vbs /dlv"
+   "cmd": "slmgr /dlv"
+  },
+  {
+   "p": "A longer window opens. Look at the lines near the bottom:"
   },
   {
    "img": "wintrial-resets",
    "alt": "The licence window with the days and resets left",
    "marks": [
     "The time left in this trial.",
-    "The number of resets left. If it is 0, the trial cannot be restarted again."
+    "The number of resets left. If it is 0, the trial cannot be started again."
    ]
   },
   {
-   "h2": "Reset the trial"
+   "p": "Click **OK** to close it."
   },
   {
-   "h3": "1. Open PowerShell as administrator"
+   "h2": "Part 3: Reset the trial"
   },
   {
-   "p": "Click **Start**, type `powershell`, right click **Windows PowerShell** and choose **Run as administrator**."
+   "h3": "1. Run the reset command"
   },
   {
-   "h3": "2. Run the reset"
+   "p": "In the same dark window, type this and press **Enter**:"
   },
   {
    "cmd": "slmgr /rearm"
   },
   {
-   "p": "Wait until a window says that the command completed successfully, then press **OK**."
+   "p": "It can take up to a minute. Do not close anything. Then a small window tells you that it worked:"
   },
   {
-   "h3": "3. Restart Windows"
+   "img": "winsteps-rearm",
+   "alt": "The message that the command completed successfully",
+   "marks": [
+    "The command you typed.",
+    "This text means that the reset worked.",
+    "Click **OK**."
+   ]
   },
   {
-   "p": "Save your work first. Remote Desktop closes. Connect again after two or three minutes."
+   "h3": "2. Restart Windows"
   },
   {
-   "cmd": "Restart-Computer"
+   "p": "Save your open work and close your programs first. Then:"
+  },
+  {
+   "img": "winsteps-restart",
+   "alt": "The Shut down or sign out menu with Restart",
+   "marks": [
+    "Right click the Windows icon again.",
+    "Point to **Shut down or sign out**.",
+    "Click **Restart**. Do not click **Shut down**, because then the server stays off."
+   ]
+  },
+  {
+   "p": "Windows Server asks for a reason. You do not have to change it:"
+  },
+  {
+   "img": "winsteps-reason",
+   "alt": "The box that asks for the reason of the restart",
+   "marks": [
+    "Leave this as it is.",
+    "Click **Continue**."
+   ]
+  },
+  {
+   "p": "Your Remote Desktop window closes. This is normal, the server is restarting."
+  },
+  {
+   "h3": "3. Connect again"
+  },
+  {
+   "p": "Wait three minutes. Then open Remote Desktop on your computer and connect with the same address, username and password as before. If it does not connect, wait two more minutes and try again. If a window called **Server Manager** opens by itself, close it with the **X** in its top right corner."
   },
   {
    "h3": "4. Activate the new trial"
   },
   {
-   "p": "Open PowerShell as administrator again. The server must be connected to the internet."
+   "p": "Open PowerShell again, exactly as in Part 1. Type this and press **Enter**:"
   },
   {
    "cmd": "slmgr /ato"
   },
   {
-   "p": "Do not skip this step. Without it, some servers give you only 10 days."
+   "img": "winsteps-ato",
+   "alt": "The PowerShell window with the activation command",
+   "marks": [
+    "Type the command here and press **Enter**."
+   ]
+  },
+  {
+   "p": "Wait up to a minute. A small window opens and says **Product activated successfully**. Click **OK**."
+  },
+  {
+   "note": "**Do not skip this step.** Before it, Windows gives you only 10 days."
   },
   {
    "h3": "5. Check the new date"
   },
   {
-   "p": "Run `slmgr.vbs /xpr` again. The new end date is 180 days away, or 90 days on Windows 10 and 11."
+   "p": "Type this once more and press **Enter**:"
+  },
+  {
+   "cmd": "slmgr /xpr"
+  },
+  {
+   "p": "The window now shows a new date, 180 days from today, or 90 days on Windows 10 and 11. You are finished and can close PowerShell with the **X** in its top right corner."
   },
   {
    "h2": "When no resets are left"
@@ -131,7 +247,19 @@
    "faq": [
     [
      "The trial has already ended. Can I still reset it?",
-     "Yes, if you have a reset left. Sign in and start with step 1 at once, because Windows may shut down after about an hour."
+     "Yes, if you have a reset left. Sign in and start with Part 1 at once, because Windows may shut down after about an hour."
+    ],
+    [
+     "It says Access is denied",
+     "PowerShell was opened without administrator rights. Close the dark window and open it again as in Part 1. Choose the line with **(Admin)** at the end."
+    ],
+    [
+     "Nothing happens after I press Enter",
+     "Wait one minute. The small window sometimes opens behind another window, so minimise your other windows and look for it."
+    ],
+    [
+     "Step 4 shows an error with a number such as 0x80072F8F",
+     "Windows could not reach Microsoft. Open Microsoft Edge on the server and check that a website opens, and check that the date and time in the bottom right corner are correct. Then run step 4 again."
     ],
     [
      "It says that the maximum number of rearms is exceeded",
@@ -139,11 +267,7 @@
     ],
     [
      "The date did not change",
-     "Make sure that you restarted Windows after `slmgr /rearm`, then run `slmgr /ato` with the internet connected."
-    ],
-    [
-     "Access is denied",
-     "PowerShell was opened without administrator rights. Close it and choose **Run as administrator**."
+     "Make sure that you restarted Windows in step 2, then do step 4 again."
     ]
    ]
   }

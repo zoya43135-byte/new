@@ -23,7 +23,7 @@
    "h3": "1. Choose the version"
   },
   {
-   "p": "Sign in here and open [New install](/panel/new?os=2022)."
+   "p": "Sign in to this website and open [New install](/panel/new?os=2022). If you do not have an account yet, create one first, it is free."
   },
   {
    "img": "win2022-pick",
@@ -58,7 +58,7 @@
    ]
   },
   {
-   "p": "It takes about 15 minutes on a small VPS. You can close the page, the install continues. If you do not want to enter the root password, choose **Give me a command** and paste that one line into your VPS."
+   "p": "It takes about 15 minutes on a small VPS. The page shows each step and a percentage. You can close the page, the install continues. Open **My installs** in the menu to come back to it."
   },
   {
    "h3": "4. Copy your login"
@@ -77,14 +77,77 @@
    "h2": "Connect with Remote Desktop"
   },
   {
-   "ul": [
-    "**Windows:** open the downloaded file, or search for `mstsc`, paste the address and press **Connect**.",
-    "**Mac, iPhone, iPad, Android:** install **Windows App** by Microsoft and add a PC with the address.",
-    "**Linux:** use Remmina with RDP."
+   "p": "Remote Desktop shows the screen of your server on your own computer. On a Windows computer it is already installed."
+  },
+  {
+   "h3": "1. Open Remote Desktop"
+  },
+  {
+   "p": "On your own computer, hold down the **Windows key** (the key with the Windows logo, next to Alt) and press **R**. A small window called **Run** opens."
+  },
+  {
+   "img": "rdpsteps-run",
+   "alt": "The Run window with mstsc typed in",
+   "marks": [
+    "Type `mstsc` here.",
+    "Click **OK**."
    ]
   },
   {
-   "p": "A warning about the identity of the computer is normal on a new server. If the connection closes in the first minutes, wait five minutes and connect again."
+   "h3": "2. Enter the address"
+  },
+  {
+   "p": "Go back to the page of your install, press **Copy** next to the address and paste it here:"
+  },
+  {
+   "img": "rdpsteps-address",
+   "alt": "Remote Desktop Connection with the address of the server",
+   "marks": [
+    "Paste the address of your server.",
+    "Click **Connect**."
+   ]
+  },
+  {
+   "h3": "3. Enter the username and password"
+  },
+  {
+   "img": "rdpsteps-login",
+   "alt": "The window that asks for the username and password",
+   "marks": [
+    "Type the username from your install page.",
+    "Paste the password. You only see dots, this is normal.",
+    "Click **OK**."
+   ]
+  },
+  {
+   "p": "If the window already shows another name, click **More choices** and then **Use a different account**."
+  },
+  {
+   "h3": "4. Accept the warning"
+  },
+  {
+   "p": "Windows warns you that it does not know this computer. This is normal for a new server:"
+  },
+  {
+   "img": "rdpsteps-warning",
+   "alt": "The warning about the identity of the remote computer",
+   "marks": [
+    "Click **Yes**."
+   ]
+  },
+  {
+   "p": "After a few seconds you see the desktop of your server. If the connection closes in the first minutes, wait five minutes and connect again."
+  },
+  {
+   "h3": "From a Mac or a phone"
+  },
+  {
+   "ol": [
+    "Open the App Store or Google Play and install **Windows App** by Microsoft.",
+    "Open it, press **+** and choose to add a PC.",
+    "Paste the address of your server and save.",
+    "Open the new PC, enter the username and password, and accept the warning."
+   ]
   },
   {
    "h2": "Your Windows is ready"
@@ -101,10 +164,17 @@
    ]
   },
   {
-   "h2": "Check the trial"
+   "h2": "See when your trial ends"
   },
   {
-   "p": "This is Microsoft's evaluation version. It has all the features and runs for 180 days. To see the end date, press the Windows key and R together, type `slmgr.vbs /xpr` and press Enter."
+   "p": "This is Microsoft's evaluation version. It has all the features and runs for 180 days. To see the end date:"
+  },
+  {
+   "ol": [
+    "On the desktop of your server, hold down the **Windows key** and press **R**. If this opens the window of your own computer, right click the Windows icon on the server and click **Run**.",
+    "Type `slmgr.vbs /xpr` and click **OK**.",
+    "Wait a few seconds. A small window shows the date. Click **OK** to close it."
+   ]
   },
   {
    "img": "win2022-trial",
@@ -114,7 +184,7 @@
    ]
   },
   {
-   "p": "When it is about to end, you can restart it 6 times. That gives about three and a half years in total. Your files and programs stay. Follow [How to reset the Windows trial](/blog/reset-the-windows-trial). To use Windows after that, buy a licence from Microsoft or a reseller."
+   "p": "You can restart the trial 6 times, which gives about three and a half years in total. Your files and programs stay. [How to reset the Windows trial](/blog/reset-the-windows-trial) shows every click. To use Windows after that, buy a licence from Microsoft or a reseller."
   },
   {
    "h2": "If something goes wrong"
