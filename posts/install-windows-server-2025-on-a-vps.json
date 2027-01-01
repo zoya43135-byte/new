@@ -1,0 +1,392 @@
+{
+ "blocks": [
+  {
+   "p": "Windows Server 2025 is the newest Windows Server on our list. It looks and works like Windows 11, has an app installer and a modern terminal built in, and gets security updates until November 2034. This guide puts it on your VPS, prepares it for daily work and ends with a small website that runs on it."
+  },
+  {
+   "p": "Typical uses are:"
+  },
+  {
+   "ul": [
+    "**A website or API made with ASP.NET**, which runs on the built-in web server.",
+    "**An office desktop in the cloud** for an accounting or stock program that two people open from different places.",
+    "**A test server** to see if your software works on the newest Windows Server before you move real work to it."
+   ]
+  },
+  {
+   "h2": "Should you choose 2025 or 2022?"
+  },
+  {
+   "p": "Both run the usual Windows programs. These are the differences that matter on a VPS:"
+  },
+  {
+   "table": [
+    [
+     "",
+     "Windows Server 2025",
+     "Windows Server 2022"
+    ],
+    [
+     "Look",
+     "Like Windows 11",
+     "Like Windows 10"
+    ],
+    [
+     "Security updates from Microsoft",
+     "Until November 2034",
+     "Until October 2031"
+    ],
+    [
+     "Trial",
+     "180 days, 1 restart: about 1 year",
+     "180 days, 6 restarts: about 3 and a half years"
+    ],
+    [
+     "Install programs by command",
+     "WinGet is included",
+     "Not included"
+    ],
+    [
+     "SSH server",
+     "Included, you only turn it on",
+     "You add it yourself"
+    ],
+    [
+     "Processor",
+     "Needs SSE4.2 and POPCNT",
+     "Does not need them"
+    ]
+   ]
+  },
+  {
+   "ul": [
+    "**Choose 2025** if you plan to buy a licence and keep the server for years, if your program asks for it, or if you want to test your software on the newest version.",
+    "**Choose 2022** if you want to stay on the trial for as long as possible, or if your VPS has only 2 GB of memory. We have a [separate guide for Windows Server 2022](/blog/install-windows-server-2022-on-a-vps)."
+   ]
+  },
+  {
+   "h2": "Before you start"
+  },
+  {
+   "ul": [
+    "A KVM VPS with Ubuntu or Debian that starts with BIOS, not UEFI. Your provider can tell you.",
+    "At least 2 GB of memory and 20 GB of disk. We recommend 4 GB of memory for this version.",
+    "The IP address and root password from your provider."
+   ]
+  },
+  {
+   "p": "Windows Server 2025 does not start on a processor without SSE4.2 and POPCNT. Some providers give the VPS a basic processor type that hides them. To check, run this on your Linux VPS:"
+  },
+  {
+   "cmd": "grep -o -w -E 'sse4_2|popcnt' /proc/cpuinfo | sort -u"
+  },
+  {
+   "p": "You should see two lines, `popcnt` and `sse4_2`. If one is missing, ask your provider to set the processor type to **host**, or choose Windows Server 2022."
+  },
+  {
+   "note": "**The install erases the whole disk.** Save your files, databases and settings somewhere else first. Nobody can bring them back afterwards."
+  },
+  {
+   "h2": "Install Windows Server 2025"
+  },
+  {
+   "h3": "1. Choose the version"
+  },
+  {
+   "p": "Sign in and open [New install](/panel/new?os=2025)."
+  },
+  {
+   "img": "win2025-pick",
+   "alt": "The list of Windows versions with Windows Server 2025 chosen",
+   "marks": [
+    "Choose **Windows Server 2025**."
+   ]
+  },
+  {
+   "h3": "2. Enter your VPS details"
+  },
+  {
+   "img": "win2025-vps",
+   "alt": "The form with the IP address and SSH password filled in",
+   "marks": [
+    "The IP address of your VPS.",
+    "The root password. It is used once to start the install and is not saved."
+   ]
+  },
+  {
+   "p": "If your provider gave you another SSH username or port, change the two boxes below. You can also choose your own Windows username, password and Remote Desktop port in the box above."
+  },
+  {
+   "h3": "3. Start the install"
+  },
+  {
+   "img": "win2025-go",
+   "alt": "The confirmation box and the Install Windows button",
+   "marks": [
+    "Tick this box to confirm that the disk can be erased.",
+    "Press **Install Windows**."
+   ]
+  },
+  {
+   "p": "It takes about 15 minutes on a small VPS. You can follow the progress on the page or close it and come back later."
+  },
+  {
+   "h3": "4. Copy your login"
+  },
+  {
+   "img": "win2025-ready",
+   "alt": "The finished install with the address, username and password",
+   "marks": [
+    "The address of the server.",
+    "The username.",
+    "**Show** displays the password. **Copy** next to it is safer than typing.",
+    "This file opens the connection with a double click."
+   ]
+  },
+  {
+   "h2": "Sign in for the first time"
+  },
+  {
+   "ul": [
+    "**On Windows:** open the downloaded file, or press the Windows key, type `mstsc` and press Enter. Paste the address and press **Connect**.",
+    "**On a Mac, iPhone, iPad or Android:** install **Windows App** by Microsoft from the app store and add a PC with the address.",
+    "**On Linux:** use Remmina with the RDP protocol."
+   ]
+  },
+  {
+   "p": "Enter the username and password. A warning about the identity of the computer is normal on a new server. Check that the address is yours and continue. If the connection drops in the first minutes, wait five minutes and try again, because Windows is still finishing its setup."
+  },
+  {
+   "p": "Server Manager opens with a message about Azure Arc. You do not need Azure for anything in this guide."
+  },
+  {
+   "img": "win2025-first",
+   "alt": "Server Manager with a message about Windows Admin Center and Azure Arc",
+   "marks": [
+    "Tick **Don't show this message again**.",
+    "Close the message."
+   ]
+  },
+  {
+   "p": "Now minimise Server Manager to see the desktop. The Start button is in the middle of the taskbar, as in Windows 11."
+  },
+  {
+   "img": "win2025-desktop",
+   "alt": "The Windows Server 2025 desktop",
+   "marks": [
+    "Double click **Install Chrome** if you prefer it. Microsoft Edge is already on the taskbar.",
+    "The edition and the days left in the trial."
+   ]
+  },
+  {
+   "h2": "Prepare the server"
+  },
+  {
+   "h3": "1. Set your time zone"
+  },
+  {
+   "p": "The server starts with United States Pacific time. Open **Start**, **Settings**, **Time & language**, **Date & time**."
+  },
+  {
+   "img": "win2025-time",
+   "alt": "The Date and time page in Settings",
+   "marks": [
+    "Open this list and pick your time zone."
+   ]
+  },
+  {
+   "h3": "2. Install the updates"
+  },
+  {
+   "p": "Open **Settings**, **Windows Update**. This server downloads updates by itself, but waits for you to install them. Look here at least once a month."
+  },
+  {
+   "img": "win2025-update",
+   "alt": "Windows Update with a list of updates",
+   "marks": [
+    "Press **Download & install all**. Save your work first and restart when Windows asks.",
+    "**Advanced options** has the active hours, the time of day when Windows should not restart."
+   ]
+  },
+  {
+   "h3": "3. Check the memory"
+  },
+  {
+   "p": "Right click the Start button and choose **Task Manager**. This picture is from a server with 4 GB, a few minutes after the first start, while updates were still being prepared."
+  },
+  {
+   "img": "win2025-memory",
+   "alt": "Task Manager with the processor and memory use",
+   "marks": [
+    "If **Memory** stays above 90% during normal work, close programs or ask your provider for more memory."
+   ]
+  },
+  {
+   "h2": "Install programs with one command"
+  },
+  {
+   "p": "WinGet downloads a program from its official source and installs it, so you do not have to search for download pages. Right click the Start button, choose **Terminal (Admin)** and search for a program:"
+  },
+  {
+   "cmd": "winget search 7zip"
+  },
+  {
+   "p": "The first time, WinGet asks you to accept its terms. Type `Y` and press Enter. Then install the program with the ID from the list:"
+  },
+  {
+   "cmd": "winget install --id 7zip.7zip"
+  },
+  {
+   "p": "Later, this updates the programs that WinGet knows:"
+  },
+  {
+   "cmd": "winget upgrade --all"
+  },
+  {
+   "p": "Normal installers from a website work too. To remove a program, open **Settings**, **Apps**, **Installed apps**."
+  },
+  {
+   "h2": "Put a first website online"
+  },
+  {
+   "p": "IIS is the web server of Windows. Here you add it with one command. Open **Terminal (Admin)** and run:"
+  },
+  {
+   "cmd": "Install-WindowsFeature -Name Web-Server -IncludeManagementTools"
+  },
+  {
+   "p": "Wait until the result shows **True** under **Success**. Then make a test page:"
+  },
+  {
+   "cmd": "Set-Content C:\\inetpub\\wwwroot\\index.html \"My first page on Windows Server 2025\""
+  },
+  {
+   "ol": [
+    "Open `http://localhost` in Edge on the server. You should see your text.",
+    "Allow TCP port 80 in the firewall in the panel of your VPS provider, if it has one.",
+    "On your own computer or phone, open `http://` followed by the IP address of the server. The same text appears.",
+    "Put your real website files in `C:\\inetpub\\wwwroot` in place of the test page."
+   ]
+  },
+  {
+   "p": "If you prefer windows and buttons, Server Manager does the same:"
+  },
+  {
+   "img": "win2025-manager",
+   "alt": "The Server Manager dashboard",
+   "marks": [
+    "**Local Server** has the name, firewall and remote access settings of this server.",
+    "**Add roles and features** opens the wizard. Tick **Web Server (IIS)** on the page **Server Roles**."
+   ]
+  },
+  {
+   "p": "Before visitors enter passwords or personal details on the website, add a domain and an HTTPS certificate."
+  },
+  {
+   "h2": "Keep it safe"
+  },
+  {
+   "h3": "Change the password"
+  },
+  {
+   "p": "Open **Settings**, **Accounts**, **Sign-in options**."
+  },
+  {
+   "img": "win2025-password",
+   "alt": "The sign-in options in Settings",
+   "marks": [
+    "Open **Password** and press **Change**. Use at least 12 characters."
+   ]
+  },
+  {
+   "p": "Save the new password in a safe place. Our panel still shows the first one and cannot know the new one."
+  },
+  {
+   "h3": "Give another person their own login"
+  },
+  {
+   "p": "In **Terminal (Admin)**, write a name in place of `username` and run these lines one by one. The first line asks for the password:"
+  },
+  {
+   "cmd": "$p = Read-Host \"Password\" -AsSecureString\nNew-LocalUser -Name \"username\" -Password $p\nAdd-LocalGroupMember -Group \"Remote Desktop Users\" -Member \"username\""
+  },
+  {
+   "p": "This person can use the desktop but cannot change the system. Two people can be signed in at the same time. More than two need the Remote Desktop Services role and paid licences from Microsoft."
+  },
+  {
+   "h3": "Leave SSH off if you do not use it"
+  },
+  {
+   "p": "The SSH server is installed but turned off. If you need it, open **Server Manager**, **Local Server**, and click the word next to **Remote SSH Access**. Use a strong password, because open SSH ports are attacked all the time."
+  },
+  {
+   "h3": "Make a backup"
+  },
+  {
+   "p": "Take a snapshot in the panel of your VPS provider when the setup is finished, and again before large updates. A snapshot stays with the same provider, so also copy your important files to another place."
+  },
+  {
+   "h2": "The trial and the licence"
+  },
+  {
+   "p": "You get Microsoft's evaluation version of the Standard edition. Nothing is locked, but it ends after 180 days. To see the date, press the Windows key and R together, type `slmgr.vbs /xpr` and press Enter."
+  },
+  {
+   "img": "win2025-trial",
+   "alt": "A small window with the end date of the trial",
+   "marks": [
+    "Write this date in your calendar, with a reminder one week before."
+   ]
+  },
+  {
+   "p": "You can restart the trial **once**. The new 180 days begin on the day you do it, so wait until the last week. Your programs and files stay."
+  },
+  {
+   "ol": [
+    "Open **Terminal (Admin)** and run `slmgr /rearm`.",
+    "Wait for the message and restart the server.",
+    "Sign in again and run `slmgr /ato` with the internet connected.",
+    "Run `slmgr /dlv`. It shows the new number of days."
+   ]
+  },
+  {
+   "p": "If the trial ends and you do nothing, Windows shuts down about every hour. For longer use, buy a Windows Server 2025 Standard licence. Microsoft explains [how to turn the evaluation into the full version](https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-conversion-options) and keep everything on the server. Do this before you make the server a domain controller, because a domain controller cannot be changed this way."
+  },
+  {
+   "h2": "If something goes wrong"
+  },
+  {
+   "faq": [
+    [
+     "The install finished, but Windows never becomes ready",
+     "Open the console of the VPS in the panel of your provider. If Windows restarts again and again or stops at a blue screen, the processor type is the first thing to check. Ask the provider to set it to **host**, then install again."
+    ],
+    [
+     "Remote Desktop cannot connect",
+     "Wait until our page says **Ready**. Then allow TCP port 3389, or the port you chose, in the firewall in your provider's panel."
+    ],
+    [
+     "The password is refused",
+     "Use the **Copy** button and check that no space was added. If it still fails, write the username as `.\\Administrator`."
+    ],
+    [
+     "The terminal says that winget is not recognized",
+     "WinGet registers itself a little after the first sign-in. Wait a few minutes, or run this and open a new terminal:",
+     "Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe"
+    ],
+    [
+     "The website opens on the server but not from outside",
+     "Port 80 is closed in front of the server. Open it in your provider's firewall. Also type `http://` and not `https://`, because there is no certificate yet."
+    ],
+    [
+     "Do my programs stop when I close Remote Desktop?",
+     "No. Closing the window leaves them running. They stop when you choose **Sign out** or restart the server."
+    ],
+    [
+     "Can I move from 2022 to 2025 without losing anything?",
+     "Not with this installer. It always erases the disk. Use a second VPS for 2025, move your files and programs, and delete the old one when everything works."
+    ]
+   ]
+  }
+ ]
+}
