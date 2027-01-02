@@ -19,5 +19,12 @@
   "date": "2027-01-01",
   "title": "How to reset the Windows trial",
   "desc": "Every click with pictures: open PowerShell, see when your trial ends, and start the Microsoft evaluation trial again without losing files."
+ },
+ {
+  "slug": "install-windows-server-2019-on-a-vps",
+  "app": "2019",
+  "date": "2027-01-03",
+  "title": "How to install Windows Server 2019 on a VPS",
+  "desc": "Turn a Linux VPS into a Windows Server 2019 desktop: see if 2019 or 2022 fits you, install it, connect from any device and check the trial. With pictures."
  }
 ]

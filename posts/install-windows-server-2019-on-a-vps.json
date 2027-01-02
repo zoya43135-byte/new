@@ -1,0 +1,280 @@
+{
+ "blocks": [
+  {
+   "p": "This guide turns a Linux VPS into a Windows Server 2019 desktop that stays on day and night. You open it from your computer or phone with Remote Desktop. People choose 2019 for a business program or plugin that was tested on this version, for an older trading setup, or to match a server they already have."
+  },
+  {
+   "h2": "Should you choose 2019 or 2022?"
+  },
+  {
+   "table": [
+    [
+     "",
+     "Windows Server 2019",
+     "Windows Server 2022"
+    ],
+    [
+     "Security updates from Microsoft",
+     "Until January 2029",
+     "Until October 2031"
+    ],
+    [
+     "Trial",
+     "180 days, 6 resets: about 3 and a half years",
+     "180 days, 6 resets: about 3 and a half years"
+    ],
+    [
+     "Browser inside",
+     "Internet Explorer",
+     "Microsoft Edge"
+    ],
+    [
+     "Memory and disk here",
+     "At least 2 GB and 20 GB",
+     "At least 2 GB and 20 GB"
+    ]
+   ]
+  },
+  {
+   "p": "Choose 2019 if the maker of your program asks for it. If nothing you use needs 2019, take [Windows Server 2022](/blog/install-windows-server-2022-on-a-vps): the trial is the same and the updates last longer."
+  },
+  {
+   "h2": "Before you start"
+  },
+  {
+   "ul": [
+    "A KVM VPS with Ubuntu or Debian that starts with BIOS, not UEFI. Your provider can tell you.",
+    "At least 2 GB of memory and 20 GB of disk. 4 GB of memory is better.",
+    "The IP address and root password from your provider."
+   ]
+  },
+  {
+   "note": "**The whole disk is erased.** Copy everything you need to another place first. It cannot be brought back."
+  },
+  {
+   "h2": "Install Windows Server 2019"
+  },
+  {
+   "h3": "1. Choose the version"
+  },
+  {
+   "p": "Sign in to this website and open [New install](/panel/new?os=2019). If you do not have an account yet, create one first, it is free."
+  },
+  {
+   "img": "win2019-pick",
+   "alt": "The list of Windows versions with Windows Server 2019 chosen",
+   "marks": [
+    "Choose **Windows Server 2019**."
+   ]
+  },
+  {
+   "h3": "2. Enter your VPS details"
+  },
+  {
+   "img": "win2019-vps",
+   "alt": "The form with the IP address and SSH password filled in",
+   "marks": [
+    "The IP address of your VPS.",
+    "The root password. It is used once to start the install and is not saved."
+   ]
+  },
+  {
+   "p": "In the box above this one you can set your own Windows username, password and port. If you skip it, you get the user Administrator with a strong random password."
+  },
+  {
+   "h3": "3. Start the install"
+  },
+  {
+   "img": "win2019-go",
+   "alt": "The confirmation box and the Install Windows button",
+   "marks": [
+    "Tick this box to confirm that the disk can be erased.",
+    "Press **Install Windows**."
+   ]
+  },
+  {
+   "p": "It takes about 15 minutes on a small VPS. The page shows each step and a percentage. You can close the page, the install continues. Open **My installs** in the menu to come back to it."
+  },
+  {
+   "h3": "4. Copy your login"
+  },
+  {
+   "img": "win2019-ready",
+   "alt": "The finished install with the address, username and password",
+   "marks": [
+    "The address of your server.",
+    "The username.",
+    "**Show** displays the password. You can also press **Copy**.",
+    "This file opens Remote Desktop with a double click."
+   ]
+  },
+  {
+   "h2": "Connect with Remote Desktop"
+  },
+  {
+   "p": "Remote Desktop shows the screen of your server on your own computer. On a Windows computer it is already installed."
+  },
+  {
+   "h3": "1. Open Remote Desktop"
+  },
+  {
+   "p": "On your own computer, hold down the **Windows key** (the key with the Windows logo, next to Alt) and press **R**. A small window called **Run** opens."
+  },
+  {
+   "img": "rdpsteps-run",
+   "alt": "The Run window with mstsc typed in",
+   "marks": [
+    "Type `mstsc` here.",
+    "Click **OK**."
+   ]
+  },
+  {
+   "h3": "2. Enter the address"
+  },
+  {
+   "p": "Go back to the page of your install, press **Copy** next to the address and paste it here:"
+  },
+  {
+   "img": "rdpsteps-address",
+   "alt": "Remote Desktop Connection with the address of the server",
+   "marks": [
+    "Paste the address of your server.",
+    "Click **Connect**."
+   ]
+  },
+  {
+   "h3": "3. Enter the username and password"
+  },
+  {
+   "img": "rdpsteps-login",
+   "alt": "The window that asks for the username and password",
+   "marks": [
+    "Type the username from your install page.",
+    "Paste the password. You only see dots, this is normal.",
+    "Click **OK**."
+   ]
+  },
+  {
+   "p": "If the window already shows another name, click **More choices** and then **Use a different account**."
+  },
+  {
+   "h3": "4. Accept the warning"
+  },
+  {
+   "p": "Windows warns you that it does not know this computer. This is normal for a new server:"
+  },
+  {
+   "img": "rdpsteps-warning",
+   "alt": "The warning about the identity of the remote computer",
+   "marks": [
+    "Click **Yes**."
+   ]
+  },
+  {
+   "p": "After a few seconds you see the desktop of your server. If the connection closes in the first minutes, wait five minutes and connect again."
+  },
+  {
+   "h3": "From a Mac or a phone"
+  },
+  {
+   "ol": [
+    "Open the App Store or Google Play and install **Windows App** by Microsoft.",
+    "Open it, press **+** and choose to add a PC.",
+    "Paste the address of your server and save.",
+    "Open the new PC, enter the username and password, and accept the warning."
+   ]
+  },
+  {
+   "h2": "The first time you sign in"
+  },
+  {
+   "p": "Windows opens a few windows by itself. You do not need them, close them like this:"
+  },
+  {
+   "img": "win2019-first",
+   "alt": "The first sign in with the Networks question on the right and the Server Manager window",
+   "marks": [
+    "Windows asks if other devices on the network may find this server. Click **No**, because a VPS is on a public network. Remote Desktop still works.",
+    "This message is an advert for another Microsoft tool. Click the **X** to close it."
+   ]
+  },
+  {
+   "p": "The large window behind it is **Server Manager**, a tool for administrators. Click the **X** in its top right corner. If it opens again at the next sign in, close it the same way."
+  },
+  {
+   "h2": "Your Windows is ready"
+  },
+  {
+   "p": "This is the original Windows Server 2019 from Microsoft. If you want, you can update it in **Settings** like any other Windows."
+  },
+  {
+   "img": "win2019-desktop",
+   "alt": "The Windows Server 2019 desktop",
+   "marks": [
+    "Double click **Install Chrome** to get Google Chrome. The setup file is already there. If Windows asks for permission, click **Yes**.",
+    "Your Windows version and the length of the trial."
+   ]
+  },
+  {
+   "p": "Installing Chrome is useful on this version. The only browser inside is Internet Explorer, and many websites no longer open in it."
+  },
+  {
+   "h2": "See when your trial ends"
+  },
+  {
+   "p": "This is Microsoft's evaluation version. It has all the features and runs for 180 days. To see the end date:"
+  },
+  {
+   "ol": [
+    "On the desktop of your server, hold down the **Windows key** and press **R**. If this opens the window of your own computer, right click the Windows icon on the server and click **Run**.",
+    "Type `slmgr.vbs /xpr` and click **OK**.",
+    "Wait a few seconds. A small window shows the date. Click **OK** to close it."
+   ]
+  },
+  {
+   "img": "win2019-trial",
+   "alt": "A small window with the end date of the trial",
+   "marks": [
+    "The trial runs until this date.",
+    "Click **OK** to close the window."
+   ]
+  },
+  {
+   "p": "You can restart the trial 6 times, which gives about 3 and a half years in total. Your files and programs stay. [How to reset the Windows trial](/blog/reset-the-windows-trial) shows every click. To use Windows after that, buy a licence from Microsoft or a reseller."
+  },
+  {
+   "note": "Microsoft stops the security updates for Windows Server 2019 on **January 9, 2029**, even if your trial still runs. Plan to move to a newer version before that day."
+  },
+  {
+   "h2": "If something goes wrong"
+  },
+  {
+   "faq": [
+    [
+     "A website does not open or looks broken",
+     "You are probably in Internet Explorer. Double click **Install Chrome** on the desktop and open the website in Chrome."
+    ],
+    [
+     "Remote Desktop cannot connect",
+     "Wait until the page here says **Ready**. Then allow TCP port 3389, or the port you chose, in the firewall of your VPS provider."
+    ],
+    [
+     "The password is refused",
+     "Use the **Copy** button instead of typing. On some devices the username must be `.\\Administrator`."
+    ],
+    [
+     "The install stopped at the start",
+     "The page shows the reason. The most common ones are a wrong root password, a VPS that starts with UEFI, or less than 20 GB of disk. Correct it and start again."
+    ],
+    [
+     "Do my programs stop when I close Remote Desktop?",
+     "No. They keep running until you choose **Sign out** or restart the server."
+    ],
+    [
+     "Can I go back to Linux?",
+     "Yes. Reinstall Ubuntu or Debian in the panel of your provider. This erases Windows."
+    ]
+   ]
+  }
+ ]
+}
